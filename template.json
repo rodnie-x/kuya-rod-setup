@@ -1,0 +1,49 @@
+{
+  "title": "",
+  "facebook": "",
+  "tiktok": "",
+  "beats": [
+    {
+      "set": "lab",
+      "prop": "bulb",
+      "source": "",
+      "fact": "",
+      "text": ""
+    },
+    {
+      "set": "kitchen",
+      "prop": "fan",
+      "source": "",
+      "fact": "",
+      "text": ""
+    },
+    {
+      "set": "cafe",
+      "prop": "cup",
+      "source": "",
+      "fact": "",
+      "text": ""
+    },
+    {
+      "set": "farm",
+      "prop": "ice",
+      "source": "",
+      "fact": "",
+      "text": ""
+    },
+    {
+      "set": "yard",
+      "prop": "ball",
+      "source": "",
+      "fact": "",
+      "text": ""
+    },
+    {
+      "set": "lab",
+      "prop": "book",
+      "source": "",
+      "fact": "",
+      "text": ""
+    }
+  ]
+}

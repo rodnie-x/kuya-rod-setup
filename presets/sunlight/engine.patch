@@ -1,0 +1,171 @@
+--- a/engine/characters/__init__.py
++++ b/engine/characters/__init__.py
+@@ -190,11 +190,12 @@
+     A = rot(yaw)
+     B = A @ roll(bank) @ tilt(lean)
+     phase = min(who, 13)
+-    H = A @ rot(turn) @ roll(bank * 1.1 + 0.043 * sin(t * 4 + phase)) @ tilt(nod)
++    H = A @ rot(turn) @ roll(bank + m.headtilt) @ tilt(nod)
+     L = {4: 1.184, 5: 1.59, 6: 1.48}.get(who, 1.36)
+     w = {4: 0.50, 5: 0.31, 7: 0.417}.get(who, 0.36)
+-    hip = o + A @ V(0.031 * sin(t * 4 + phase), L + 0.014 * sin(t * 6 + phase) + bob, 0)
+-    head = hip + B @ V(0, 1.49, 0.082)
++    hip = o + A @ V(0, L + .009*sin(t*3)*(1-m.still) + bob, 0)
++    m.chest=lambda x,y,z: hip+B@V(x,y,z)
++    head = hip + B @ V(0, 1.49-.045*m.shrug, 0.082)
+     m.shape(
+         hip,
+         w * V(0.009, 0.54, 0.78, 0.953, 1.056, 1.01, 0.934, 0.87, 0.61, 0.001),
+@@ -445,13 +446,13 @@
+         m.soles.append((foot, toe))
+         if anchor is not None:
+             m.contacts.append((id or spec.name, d, anchor, foot, toe))
+-        sh = body(min(0.39, w * 0.92) * d, 0.872, 0.034)
++        sh = body(min(0.39, w * 0.92) * d, 0.872+.065*m.shrug, 0.034)
+         hand = (
+             hands[i]
+             if hands is not None and hands[i] is not None
+             else body(d * (w + 0.136), 0.036 + 0.05 * sin(5 * t + d), 0.094)
+         )
+-        bend = V(0.108 * d, -0.18 if hand[1] > hip[1] + 0.3 else -0.02, -0.127)
++        bend = V(0.108 * d, -0.065 - 0.13 * np.clip((hand[1]-1.65)/0.5,0,1), -0.127)
+         m.leg(sh, (sh + hand) / 2 + B @ bend, hand, d, 0.032)
+         mitten(m, hand, sh, d, B)
+     return head, H
+--- a/engine/renderer/__init__.py
++++ b/engine/renderer/__init__.py
+@@ -83,7 +83,7 @@
+         self.h = width * 16 // 9
+         ctx = self.ctx = create_context()
+         print(ctx.info["GL_RENDERER"], flush=True)
+-        size = {540: ((360,640) if __import__("os").getenv("KR_DRAFT") else (1080, 1920)), 1080: (1350, 2400), 2160: (2700, 4800)}[width]
++        size = {540: ((540,960) if __import__("os").getenv("KR_DRAFT") else (1080, 1920)), 1080: (1350, 2400), 2160: (2700, 4800)}[width]
+         scale = 2 if width == 2160 else 1
+ 
+         def target(dtype="f2"):
+@@ -182,7 +182,7 @@
+                 if data.nbytes > buf.size:
+                     buf.orphan(data.nbytes)
+                 buf.write(data)
+-        loc = sunlight(eye - basis[:, 2] * focus, 12.0, self.light, self.sh.width)
++        loc = sunlight(V(0,2.3,.55), 2.6, self.light, self.sh.width)
+         ctx = self.ctx
+ 
+         args = dict(
+@@ -242,6 +242,12 @@
+         self.final.use()
+         self.ct.build_mipmaps()
+         self.ct.use(5)
++        if not hasattr(self,'valley'):
++            land=Image.open('valley.png').convert('RGB')
++            self.valley=ctx.texture(land.size,3,land.tobytes())
++            self.valley.build_mipmaps()
++        self.valley.use(7)
++        self.post['valley'].value=7
+         blur = 0.49 + 0.46 * ease(12, 3, focus)
+         _set_uniform(self.post, weight=weight, focus=focus, blur=blur, **args)
+         ctx.enable(gl.BLEND)
+--- a/engine/renderer/shaders/finish.frag.glsl
++++ b/engine/renderer/shaders/finish.frag.glsl
+@@ -1,6 +1,6 @@
+ in vec2 uv;
+ out vec4 color;
+-uniform sampler2D source;
++uniform sampler2D source,valley;
+ uniform float focus,blur,weight;
+ uniform vec2 texel;
+ uniform float mipOffset;
+@@ -22,5 +22,9 @@
+     vec2 m=(uv-.5)*vec2(1.24,1.);
+     c*=1.-.33*pow(dot(m,m),1.52);
+     c+=(hash(gl_FragCoord.xy+fract(tm)*111.)-.5)*.003;
++    vec2 st=vec2(.5,.475)+vec2(.67,-.72)*d.xy+vec2(eye.x,-eye.y+3.)*.009;
++    vec3 view=textureLod(valley,clamp(st,.005,.995),.55).rgb;
++    if(center.a>11.9)c=view;
++    c+=vec3(.06,.035,.008)*pow(1.-uv.x,3.)*uv.y;
+     color=vec4(c,1.)*weight;
+ }
+--- a/engine/renderer/shaders/model.frag.glsl
++++ b/engine/renderer/shaders/model.frag.glsl
+@@ -368,6 +368,81 @@
+         }
+         col*=1.-vec3(.98,.891,.61)*occlusion;
+     }
++    if(k==4 || k==5 || k==6 || k==7){
++        vec3 base=k==4?face(V,n,nv):beanClothes(v);
++        vec3 pen=vec3(.087,.041,.098), cream=vec3(1.,.935,.74);
++        float grain=texture(field,Q.xy*.69+Q.z*.11).r-.5;
++        float shade=smoothstep(-.15,.13,nl);
++        float lightEdge=(1.-smoothstep(.22,.33,nv))*smoothstep(.03,.5,nl);
++        if(k==4){
++            float skin=smoothstep(.48,.89,base.r)*(1.-smoothstep(.69,.92,base.b));
++            col=mix(base,mix(base,vec3(1.,.87,.72),.47)+.03*grain,skin);
++            col+=.10*lightEdge*skin;
++        }else if(k==6){
++            float strand=Q.y-.46*Q.x+.48*Q.x*Q.x+.035*sin(Q.x*5.);
++            float fibers=sin(strand*72.+sin(Q.x*9.));
++            col=vec3(.115,.065,.125)+vec3(.21,.14,.15)*smoothstep(-.55,.86,n.y);
++            col+=.032*fibers+.052*grain;
++            col+=vec3(.42,.315,.27)*exp(-sq((n.y-.58)*9.))*smoothstep(.1,.6,nv);
++            col=mix(col,cream,.88*lightEdge);
++        }else if(k==5){
++            float x=abs(Q.x),y=Q.y;
++            float weave=.019*sin(y*123.)+.023*sin(Q.x*118.+sin(y*16.))+.09*grain;
++            float seam=x-.053-.085*y;
++            col=base;
++            if(seam>0.)col=vec3(.16,.60,.39)+weave;
++            else col=vec3(1.,.945,.80)+.45*weave;
++            if(abs(seam)<.009)col=pen;
++            if(abs(seam-.025)<.0048&&fract(y*22.)<.57)col=cream;
++            vec2 p=vec2(x-.223,y-.586);
++            float edge=max(abs(p.x)-.069,max(p.y-.083,-p.y-.097+abs(p.x)*.41));
++            if(edge<.006&&Q.z>.06){
++                col=edge>-.006||abs(p.y-.036+.31*abs(p.x))<.006?pen:col*1.08;
++                if(abs(edge+.018)<.004&&fract((p.x+p.y)*29.)<.6)col=cream;
++                if(length(p-vec2(0,.057))<.012)col=cream;
++            }
++            col=mix(col,cream,.86*lightEdge);
++        }else col=base+.034*grain;
++        float key=.78*shade+.22*max(nl,0.);
++        col*=mix(vec3(.78,.69,.74),vec3(1.08,1.025,.96),key);
++        col+=vec3(.055,.073,.11)*max(n.y,0.)*col;
++        if(k==5)col*=mix(vec3(.68,.71,.81),vec3(1.),smoothstep(.77,.93,1.72-Q.y));
++        if(k==4)col+=vec3(.05,.024,.009)*max(-n.y,0.)*col;
++        col=mix(pen,col,smoothstep(.13,.20,nv));
++    }
++    if(k==91){
++        vec3 q=abs(Q);
++        float edge2=min(max(q.x,q.y),min(max(q.x,q.z),max(q.z,q.y)));
++        float edgeGlow=smoothstep(.122,.167,edge2);
++        float fres=pow(1.-nv,2.);
++        float vein=sin(29.*Q.x+17.*Q.z+10.*Q.y);
++        col=mix(vec3(.11,.56,.83),vec3(.64,.95,1.),.39+.28*nl+.24*n.y+Q.y+.055*vein);
++        col+=vec3(.22,.16,.12)*edgeGlow+.18*fres+.45*high;
++    }
++    if(k==89){
++        float ring=abs(Q.y-.204);
++        vec3 glaze=(ring<.011||Q.y>.25||Q.y<.035)?vec3(.06,.38,.43):vec3(.99,.9,.71);
++        col=glaze*(.51+.49*max(0.,nl)+.14*n.z)+.52*high;
++    }
++    if(k==90){
++        float ripple=sin(length(P.xz-vec2(.255,.925))*86.-tm*3.);
++        col=mix(vec3(.06,.51,.67),vec3(.44,.89,.95),.5+.07*ripple+.18*n.z)+.45*high;
++    }
++    if(k==81 || k==90 || k==91 || k==89 || k==83){
++        vec4 coord=localSun*vec4(P+n*.004,1.);
++        float lit=shadow(actor,coord,.0014,.0013);
++        lit=mix(lit,shadow(actor,coord,.0036,.0034),.45);
++        float amount=(k==90?.32:k==91?.18:.52);
++        col*=mix(vec3(1.)-amount*vec3(1.,.84,.56),vec3(1.),lit);
++        if(k==81 && n.y>.8){
++            float d=length(P.xz-vec2(.255,.925));
++            col*=1.-.54*(1.-smoothstep(.23,.38,d));
++            col+=vec3(.042,.019,.001)*lit;
++        }
++        if(k==89)col*=.66+.34*smoothstep(0.,.105,Q.y);
++        if(k==90)col*=1.-.24*smoothstep(.34,.401,length(P.xz-vec2(.255,.925)));
++        if(k==91)col*=mix(vec3(.48,.73,.87),vec3(1.),smoothstep(1.83,1.89,P.y));
++    }
+     color=vec4(col,dist);
+     if(trace){
+         color=vec4(0.);
