@@ -11,3 +11,5 @@ Never request credentials or fetch recordings. No paid services or publication.
 Keep the textured 2.5D cast, original hands, grounded shadows, tracking
 camera, single-line captions and KR mark. Verify the MP4 before reporting
 success. Show it privately and wait for feedback.
+
+For the one-minute 1080p60 cinematic preview use bash setup.sh cinematic locally or https://github.com/rodnie-x/kuya-rod-setup/actions/workflows/cinematic.yml for the public sample. Do not substitute a six-second preset.

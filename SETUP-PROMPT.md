@@ -27,3 +27,5 @@ Choose Run workflow, main, leave ticket blank, confirm once.
 Download Kuya-Rod-Enhanced-6s from Artifacts after success.
 If submission was uncertain, check existing runs before starting any.
 ```
+
+For a one-minute cinematic preview, use https://github.com/rodnie-x/kuya-rod-setup/actions/workflows/cinematic.yml on main. The six-second connector tools do not run this workflow.

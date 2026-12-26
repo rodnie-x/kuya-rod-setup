@@ -1,0 +1,11 @@
+--- a/engine/renderer/__init__.py
++++ b/engine/renderer/__init__.py
+@@ -83,7 +83,7 @@
+         self.h = width * 16 // 9
+         ctx = self.ctx = create_context()
+         print(ctx.info["GL_RENDERER"], flush=True)
+-        size = (900,1600)
++        size = (1080,1920) if __import__("os").getenv("FULL") else (270,480)
+         scale = 2 if width == 2160 else 1
+ 
+         def target(dtype="f2"):

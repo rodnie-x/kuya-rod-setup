@@ -1,0 +1,37 @@
+name: Kuya Rod cinematic minute 1080p60
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kuya-rod-cinematic
+  cancel-in-progress: false
+
+jobs:
+  opening:
+    if: github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install software rendering tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends patch ffmpeg libegl1 libegl-mesa0 libgl1-mesa-dri libgl1 libglib2.0-0t64
+      - name: Render and verify the public minute
+        run: bash setup.sh cinematic
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Kuya-Rod-Cinematic-60s
+          path: |
+            work/cinematic-*/final/Kuya-Rod-Camera-Preview.mp4
+            work/cinematic-*/final/framing.jpg
+          if-no-files-found: error
+          retention-days: 1

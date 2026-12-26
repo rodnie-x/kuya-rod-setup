@@ -1,5 +1,8 @@
 # Kuya Rod · Barangay San Isidro
 
+**[Render the cinematic minute](https://github.com/rodnie-x/kuya-rod-setup/actions/workflows/cinematic.yml)** · Choose Run workflow on main. Download Kuya-Rod-Cinematic-60s within one day. Public demo only. For a private local render use `bash setup.sh cinematic`. The 1080 × 1920 preview uses 3,600 frames at 60 fps with camera speed ramps, directional motion blur, Filipino captions and local sound effects. The camera changes are isolated from the six-second presets.
+
+
 **[Try vertical 4K at 60, 90 or 120 fps](https://github.com/rodnie-x/kuya-rod-setup/actions/workflows/4k60.yml)** · Run workflow on main, select the frame rate, leave ticket blank, then download the matching artifact from Artifacts within one day. Public sample only. For a private local test run `bash setup.sh 4k120`, `bash setup.sh 4k90` or `bash setup.sh 4k60`. Six seconds, vertical 2160 × 3840, H.264 and AAC. 60 fps is the default smooth mode. It keeps 360 native frames and adds subtle directional motion blur with protected captions and logo. It cannot reproduce the temporal detail of true 120 fps. 90 fps is native. The 120 fps option renders at 60 fps, then uses bidirectional optical flow for 720 output frames. Captions and the KR logo are masked. Fast cuts and the last frame may be held. Check the tree impact for motion artifacts. The 720p default is unchanged. The 4K file is larger and some phones may struggle with playback.
 
 
