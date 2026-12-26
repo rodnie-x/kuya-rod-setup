@@ -6,6 +6,14 @@ import runneighbor as env
 from runneighbor import V,roll,np,pose,ease,sin,cos,pi,cv
 from safe_captions import layout
 p=json.load(open('plan.json'))
+from plan import validate
+from engine.core import rot, tilt
+from dataclasses import replace
+
+classic = validate(p).get('style') == 'classic_3d'
+if classic:
+    env.cast['R'] = replace(env.cast['R'], ratio=1.055)
+    env.scene.cast = tuple(env.cast.values())
 rows=p['shots']
 times=[r[0] for r in rows]+[p['seconds']]
 for row in rows:
@@ -59,12 +67,14 @@ def animate(m,t):
         shrug=(act in ('ask','shrug') and talking)*u
         point=(act=='point' and talking)*u
         reach=(k=='R' and act in ('search','fit','fix','aim','find'))*u
-        hands=[o+V(e*.464,.66+.46*shrug,.18+.024*sin(t*3)) for e in [-1,1]]
+        scale=(.52 if k=='R' else .495) if classic else (.678 if k=='R' else .648)
+        rest=1.42 if classic else .66
+        hands=[o+V(e*.464,rest+.46*shrug,.18+.024*sin(t*3)) for e in [-1,1]]
         j=int(d==1)
         hands[j]+=V(.29*d,.59,.02)*point
         hands[0]+=V(-.26,-.21,-.4)*reach
         if k=='R' and act in ('search','find'):
-            m.rod(o+(hands[1]-o)*.678,V(-.13+.07*sin(4*t),.18,7.89),.016,81)
+            m.rod(o+(hands[1]-o)*scale,V(-.13+.07*sin(4*t),.18,7.89),.016,81)
         if t>=pour:
             q=ease(offer,offer+1,t)
             s=ease(sip+1,sip+2,t)
@@ -72,9 +82,9 @@ def animate(m,t):
             if k=='B':
                 bottle=V(.34,1.09,8.54)
                 m.ball(bottle,(.089,.22,.089),82,R=roll(.72*u))
-                hands[0]=o+(bottle-o)/.648
+                hands[0]=o+(bottle-o)/scale
                 if act=='pour' and u>.4:m.rod(bottle+V(-.08,-.14,0),cup,.012,87)
-            if (k=='B')==(q<.5):hands[j]=o+(cup-o)/(.678 if k=='R' else .648)
+            if (k=='B')==(q<.5):hands[j]=o+(cup-o)/scale
             if k=='R':
                 m.ball(cup,(.079,.047,.079),96)
                 m.ball(cup+V(0,.041,0),(.067,.008,.067),87)
@@ -87,16 +97,21 @@ def animate(m,t):
             expression='blink' if (t+d)%3.7<.12 else 'surprised' if shrug>.4 else 'determined' if k=='R' else 'smile')
         if k=='B':
             for e in [-1,1]:m.ball(h+H@V(e*.078,-.124,.49),(.089,.025,.023),8,R=H@roll(-e*.19))
+        elif classic:
+            # Anchor the beads to the torso using the stock hip-to-head offset.
+            body=rot(.08*d) @ tilt(.19*reach)
+            for j in range(-5,6):
+                m.ball(h+body@V(.047*j,-.57+.0046*j*j,.256-.004*j*j),.031,31)
         else:
             for j in range(-5,6):m.ball(m.chest(.047*j,.92+.0046*j*j,.338-.004*j*j),.031,31)
-        scale=.678 if k=='R' else .648
         axis=m.eye-h
         axis/=np.linalg.norm(axis)
         for j in range(len(m.soles)-2,len(m.soles)):
             m.soles[j]=tuple(o+(v-o)*scale for v in m.soles[j])
         for v in m.v[first:]:
             xyz=v[:,:3]
-            xyz-=.67*((xyz-h)@axis)[:,None]*axis*ease(.01,.93,float(xyz[:,1].mean()))
+            if not classic:
+                xyz-=.67*((xyz-h)@axis)[:,None]*axis*ease(.01,.93,float(xyz[:,1].mean()))
             xyz[:]=o+(xyz-o)*scale
 env.shot.spline=camera
 env.shot.shadow=((0,1,7),9)
