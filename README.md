@@ -1,5 +1,27 @@
 # Kuya Rod · Barangay San Isidro
 
+## Render with GitHub Actions
+
+[Open the preview workflow](https://github.com/rodnie-x/kuya-rod-setup/actions/workflows/preview.yml).
+With write access choose **Run workflow**, keep **main**, then confirm.
+Open the completed run and download **Kuya-Rod-6s** under Artifacts.
+Extract Kuya-Rod.mp4. The public demo has local effects, no voice or music.
+Anyone signed into GitHub with read access can download it for one day.
+Only the public demo belongs here. Keep private material out of this repository.
+
+The workflow runs manually on standard public Ubuntu runners. It uses no
+paid APIs. Anonymous readers cannot start it. An agent with an authorized
+GitHub integration supporting workflow dispatch can use this prompt.
+
+```text
+Use GitHub Actions in rodnie-x/kuya-rod-setup. Dispatch preview.yml on
+main once. Do not run a local install. Monitor that run, report its URL
+and provide the Kuya-Rod-6s artifact link when successful. If possible,
+decode the MP4 and verify 6 seconds, 320x568, 20 fps and audio. Distinguish
+workflow checks from your own. If you cannot dispatch, give me the direct
+workflow link and the manual steps. Never ask for a token or password.
+```
+
 ## Paste into an agent
 
 ```text
