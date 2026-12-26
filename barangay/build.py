@@ -27,6 +27,9 @@ def build():
     os.environ.update(OPENBLAS_NUM_THREADS='1',LP_NUM_THREADS='4',PYTHONUNBUFFERED='1')
     shutil.copytree(ROOT/'engine','engine',ignore=shutil.ignore_patterns('__pycache__'))
     sp.run(['patch','--batch','--fuzz=0','-p1','-i',HERE/'engine.patch'],check=True)
+    if args.plan and plan.get('style') == 'classic_3d':
+        # Keep the bridge renderer and lighting but use the stock public rig.
+        shutil.copyfile(ROOT/'engine/characters/__init__.py', 'engine/characters/__init__.py')
     shutil.copy(ROOT/'presets/farm/valley.png','.')
     shutil.copy(ROOT/'reference/kr.png','.')
     for source in (HERE/'src').iterdir():
