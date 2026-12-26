@@ -5,7 +5,7 @@ import subprocess
 import time
 import uuid
 from mcp.server.fastmcp import FastMCP
-from barangay.src.plan import validate
+from barangay.src.plan import DEFAULT, STYLES, Style, check_style, validate
 
 app = FastMCP("Kuya Rod public renders")
 repo = "rodnie-x/kuya-rod-setup"
@@ -24,12 +24,27 @@ def api(route, data=None):
     return json.loads(result.stdout or '{}')
 
 @app.tool()
-def bridge_test() -> dict:
-    """Start one six-second public bridge demo with built-in generic captions."""
-    return dispatch(json.loads(Path(__file__).with_name('barangay').joinpath('bridge.json').read_text()))
+def list_styles() -> dict:
+    """List bridge styles without starting a job. Style applies to both actors."""
+    return {"default":DEFAULT, "styles":list(STYLES)}
+
+
+def styled(plan, style):
+    check_style(style)
+    if isinstance(plan, dict) and "style" in plan:
+        raise ValueError("Pass style beside plan, not inside it")
+    validate(plan)
+    return plan if style == DEFAULT else dict(plan, style=style)
+
 
 @app.tool()
-def public_render(plan: dict, approved_public: bool = False) -> dict:
+def bridge_test(style: Style = DEFAULT) -> dict:
+    """Start one six-second public bridge demo with built-in generic captions."""
+    demo=json.loads(Path(__file__).with_name('barangay').joinpath('bridge.json').read_text())
+    return dispatch(styled(demo,style))
+
+@app.tool()
+def public_render(plan: dict, approved_public: bool = False, style: Style = DEFAULT) -> dict:
     """Submit explicitly public material only. Inputs and video are public. Never send private scripts.
     plan = {"seconds":6 or integer 90..120,"shots":[[startSec, speaker, camera, action, caption],...]}.
     Start at 0. Speaker R/B/N. Camera wide/pair/rod/bert/wheel/lamp/feet/drive/coffee.
@@ -38,7 +53,7 @@ def public_render(plan: dict, approved_public: bool = False) -> dict:
     """
     if approved_public is not True:
         raise ValueError("Explicit approval for public use is required")
-    return dispatch(validate(plan))
+    return dispatch(styled(plan,style))
 
 def dispatch(plan):
     global last
