@@ -2,8 +2,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export LIBGL_ALWAYS_SOFTWARE=1 EGL_PLATFORM=surfaceless OPENBLAS_NUM_THREADS=1 LP_NUM_THREADS=4
-export KR_FPS="${1:-60}"
-case "$KR_FPS" in 60|90|120) ;; *) exit 2 ;; esac
+output_fps="${1:-60}"
+case "$output_fps" in
+  60|90) export KR_FPS="$output_fps" ;;
+  120) export KR_FPS=60 ;;
+  *) exit 2 ;;
+esac
 mkdir -p work
 out=$(mktemp -d "$PWD/work/uhd-XXXXXXXX")
 .venv/bin/python barangay/build.py | tee "$out/build.log"
@@ -21,6 +25,12 @@ for ((i=0; i<6*KR_FPS; i+=KR_FPS)); do
   printf 'file part%s.mp4\n' "$i" >> parts.txt
 done
 ffmpeg -v error -xerror -f concat -safe 1 -i parts.txt -i effects.wav -map 0:v -map 1:a -t 6 -c:v copy -c:a aac -b:a 256k -movflags +faststart candidate.mp4
-../../../.venv/bin/python ../../../barangay/check_uhd.py
-mv candidate.mp4 ../Kuya-Rod-4K${KR_FPS}.mp4
-echo "$out/Kuya-Rod-4K${KR_FPS}.mp4"
+if [[ "$output_fps" == 120 ]]; then
+  echo "Interpolating the 360 native 60 fps frames to 120 fps"
+  mv candidate.mp4 original60.mp4
+  cp ../../../barangay/interpolate.py .
+  ../../../.venv/bin/python interpolate.py
+fi
+KR_FPS="$output_fps" ../../../.venv/bin/python ../../../barangay/check_uhd.py
+mv candidate.mp4 ../Kuya-Rod-4K${output_fps}.mp4
+echo "$out/Kuya-Rod-4K${output_fps}.mp4"

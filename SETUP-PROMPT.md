@@ -4,7 +4,7 @@
 
 ```text
 For an explicit 4K request only, call preview_4k60 once with {} for 60 FPS,
-{"fps":90} for 90 FPS or {"fps":120} for 120 FPS
+{"fps":90} for 90 FPS or {"fps":120} for 120 FPS (interpolated from native 60 FPS)
 for the public six-second opening. Track with render_status as below.
 If missing, give https://github.com/rodnie-x/kuya-rod-setup/actions/workflows/4k60.yml
 and select the requested FPS. Use the matching artifact. Never substitute 720p.

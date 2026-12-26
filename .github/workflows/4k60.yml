@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       fps:
-        description: Frames per second
+        description: Output FPS (120 uses optical flow from 60 FPS)
         type: choice
         default: '60'
         options: ['60', '90', '120']
