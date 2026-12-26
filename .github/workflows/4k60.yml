@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       fps:
-        description: Output FPS (120 uses optical flow from 60 FPS)
+        description: Output FPS (60 adds motion blur, 120 adds frames)
         type: choice
         default: '60'
         options: ['60', '90', '120']

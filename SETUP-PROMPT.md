@@ -3,7 +3,7 @@
 [Connect the Worker once](PHONE.md) or [run manually in a browser](https://github.com/rodnie-x/kuya-rod-setup/actions/workflows/enhanced.yml). Save this block in Claude project instructions for reuse. No repository uploads.
 
 ```text
-For an explicit 4K request only, call preview_4k60 once with {} for 60 FPS,
+For an explicit 4K request only, call preview_4k60 once with {} for smooth 60 FPS (motion blur, 60 FPS file, no extra frames),
 {"fps":90} for 90 FPS or {"fps":120} for 120 FPS (interpolated from native 60 FPS)
 for the public six-second opening. Track with render_status as below.
 If missing, give https://github.com/rodnie-x/kuya-rod-setup/actions/workflows/4k60.yml

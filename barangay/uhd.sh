@@ -25,11 +25,15 @@ for ((i=0; i<6*KR_FPS; i+=KR_FPS)); do
   printf 'file part%s.mp4\n' "$i" >> parts.txt
 done
 ffmpeg -v error -xerror -f concat -safe 1 -i parts.txt -i effects.wav -map 0:v -map 1:a -t 6 -c:v copy -c:a aac -b:a 256k -movflags +faststart candidate.mp4
-if [[ "$output_fps" == 120 ]]; then
-  echo "Interpolating the 360 native 60 fps frames to 120 fps"
+if [[ "$KR_FPS" == 60 ]]; then
   mv candidate.mp4 original60.mp4
   cp ../../../barangay/interpolate.py .
-  ../../../.venv/bin/python interpolate.py
+  if [[ "$output_fps" == 60 ]]; then
+    echo "Applying motion blur at 60 fps without adding frames"
+    ../../../.venv/bin/python interpolate.py --smooth60
+  else
+    ../../../.venv/bin/python interpolate.py
+  fi
 fi
 KR_FPS="$output_fps" ../../../.venv/bin/python ../../../barangay/check_uhd.py
 mv candidate.mp4 ../Kuya-Rod-4K${output_fps}.mp4
