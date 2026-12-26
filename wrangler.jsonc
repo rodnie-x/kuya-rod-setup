@@ -1,7 +1,6 @@
 {
-  "name": "kuya-rod-bridge",
+  "name": "kuya-rod-setup",
   "main": "cloudflare/worker.mjs",
   "compatibility_date": "2025-09-01",
-  "workers_dev": true,
-  "secrets": { "required": ["BRIDGE_KEY", "GH_RENDER_TOKEN"] }
+  "workers_dev": true
 }
