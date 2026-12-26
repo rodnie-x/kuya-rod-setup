@@ -1,4 +1,6 @@
 # Kuya Rod · Barangay San Isidro
+[Phone setup for Claude Free](PHONE.md)
+
 [Claude Desktop gateway and script prompts](GATEWAY.md) · Use only public material on GitHub Actions.
 
 

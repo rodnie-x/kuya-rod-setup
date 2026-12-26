@@ -19,3 +19,8 @@ samples/
 *.mov
 *.aac
 *.zip
+
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.wrangler/
