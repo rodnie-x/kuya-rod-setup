@@ -1,10 +1,45 @@
 # Kuya Rod · Barangay San Isidro
+
+## Enhanced opening · start here
+
+**[Copy the setup prompt for any AI chat](SETUP-PROMPT.md)** · [Run the 720p preview on GitHub](https://github.com/rodnie-x/kuya-rod-setup/actions/workflows/enhanced.yml)
+
+### Phone or PC browser
+
+1. Open the workflow link in a signed-in browser on Android, iPhone, Windows, macOS or Linux. On a small screen try desktop site mode. You need repository write access to start a run and Actions must be enabled.
+2. Choose **Run workflow**, select **main**, then confirm once. Open the new run and wait for success.
+3. Under **Artifacts**, download **Kuya-Rod-Enhanced-6s** within one day. Extract the ZIP in Files or your file manager. Play **Kuya-Rod-Enhanced.mp4** and review **framing.jpg** separately.
+4. If you have read access only, ask a maintainer for a completed run or use the local instructions below.
+
+The browser controls a standard public Ubuntu runner. No phone installation, AI subscription, API token or custom connector is needed. Only use the public sample here. Signed-in readers may download the artifact. Stop if asked to pay. For private work use local rendering.
+
+### Linux, Ubuntu on Windows via WSL, or an AI with a Linux shell
+
+On Ubuntu 24.04 with internet access, install missing prerequisites once. Skip the system install if your environment already provides these tools.
+
+```bash
+sudo apt-get update
+sudo apt-get install -y git python3 python3-venv patch ffmpeg libegl1 libegl-mesa0 libgl1-mesa-dri libgl1 libglib2.0-0t64
+git clone --depth 1 https://github.com/rodnie-x/kuya-rod-setup.git
+cd kuya-rod-setup
+git rev-parse HEAD
+bash setup.sh enhanced
+```
+
+Already in a current checkout? Run only the last two commands. Keep the commit ID to repeat that revision. The script prints the verified output path under `work/enhanced-*/`. It creates a fresh baseline, applies [the patch](barangay/kuya-rod-enhanced.patch) in a copy, renders 900 × 1600 down to 720 × 1280 in two parts and verifies the joined H.264/AAC file by decoding it. The intermediate 320 × 568 preview is expected. On a patch error stop and check your revision. Never apply it twice.
+
+The original patch targeted `0377847`. This command includes it for the current opening. Keep the 3D character highlights, 2.5D outlined scenery, tree impact, KR mark and single-line captions. The cyan guide appears only in the review sheet. Check the headband near 2 seconds and the tree landing. Only this opening is tuned. Other scenes need individual adaptation and approval.
+
+Free chat capabilities vary. A model without terminal access, Mesa, network access or enough runtime can guide the browser steps. The optional Claude gateway below runs the separate public demos.
+
+## Legacy demos and optional integrations
+
 [Phone setup for Claude Free](PHONE.md)
 
 [Claude Desktop gateway and script prompts](GATEWAY.md) · Use only public material on GitHub Actions.
 
 
-## Render with GitHub Actions
+### Original 320 × 568 workflow
 
 [Open the preview workflow](https://github.com/rodnie-x/kuya-rod-setup/actions/workflows/preview.yml).
 With write access choose **Run workflow**, keep **main**, then confirm.
@@ -26,7 +61,7 @@ workflow checks from your own. If you cannot dispatch, give me the direct
 workflow link and the manual steps. Never ask for a token or password.
 ```
 
-## Paste into an agent
+### Original low-resolution prompt
 
 ```text
 Clone https://github.com/rodnie-x/kuya-rod-setup.git anonymously on Linux

@@ -1,0 +1,193 @@
+--- a/replay.py
++++ b/replay.py
+@@ -20,7 +20,7 @@
+         return ('runshortdusk' if i < 1790 else 'runshortneighbor'), i/20
+     # Removed the superseded 'Tapos na ang bahay' and window lines.
+     at = i/20 + (3.11 if 676 <= i < 1725 else 0)
+-    t = int(np.interp(at,cuts,clock)*20+1e-5)/20
++    t = float(np.interp(at,cuts,clock))
+     return next(name for start,name in reversed(stages) if t>=start), t
+ 
+ if __name__=='__main__':
+@@ -38,5 +38,5 @@
+         scene=importlib.import_module(sys.argv[3])
+         for i in range(first,last):
+             image=scene.draw(frame(i)[1])
+-            assert image.shape==(568,320,3) and image.dtype==np.uint8
++            assert image.shape==(1280,720,3) and image.dtype==np.uint8
+             stream.write(image.tobytes())
+--- a/runlot.py
++++ b/runlot.py
+@@ -99,6 +99,11 @@
+         u=ease(0,2.4,sec)
+         x,y,z,h,az,el=np.array([-.19,1.95,-.55,9.78,6,5])*(1-u)+u*np.array(track(sec))
+     az,el=np.deg2rad([az,el])
++    px,py,zoom=(np.interp(sec,[0.0, 1.087, 1.5345, 1.9182, 3.4527, 4.3478, 6.9471, 7.0, 7.1961],v) for v in ([0, 0, 0, 0, 0, 90, 115, 0, 0],[185, 190, 190, 145, 115, 45, 45, 60, 60],[0.86, 0.86, 0.9, 1.13, 1.13, 0.87, 0.87, 0.87, 0.87]))
++    h*=zoom
++    x-=np.cos(az)*px*h/1280
++    z+=np.sin(az)*px*h/1280
++    y-=py*h/1280
+     fov=34
+     v=V(sin(az)*cos(el),sin(el),cos(az)*cos(el))
+     distance=h*.5/np.tan(np.deg2rad(.5*fov))
+@@ -363,7 +368,7 @@
+             step=ease(28.48+(.5 if side==1 else 0),29.25+(.5 if side==1 else 0),t)
+             foot=V(.003+.135*side-.64*step,.019+.093*sin(pi*step),-.235+.36*step)
+             feet.append((o+(foot-o)/.648,0))
+-        h,H=pose(m,t,cast['B'],o,yaw=.21,turn=.42,nod=.32*work-.25*retreat+.27*ease(30.6,31.5,t),bank=-.18*work-.058*stroke+.11*retreat,lean=.11*work,bob=-.14*work,feet=feet,hands=[o+V(-.41,.79+.51*retreat,.22),o+(grip-o)/.648],expression='determined' if work>.6 else 'surprised')
++        h,H=pose(m,t,cast['B'],o,yaw=.21,turn=.42,nod=.32*work-.25*retreat+.27*ease(30.6,31.5,t),bank=-.18*work-.058*stroke+.11*retreat,lean=.11*work,bob=-.14*work+.011*sin(t*3.3),feet=feet,hands=[o+V(-.41,.79+.51*retreat,.22),o+(grip-o)/.648],expression='blink' if t%2.3<.11 else 'determined' if work>.6 else 'surprised')
+         for d in [-1,1]:m.ball(h+H@V(d*.078,-.124,.49),(.089,.025,.023),8,R=H@roll(-d*.19))
+         for j in range(len(m.soles)-2,len(m.soles)):m.soles[j]=tuple(o+(q-o)*.648 for q in m.soles[j])
+         for v in m.v[first:]:v[:,:3]=o+(v[:,:3]-o)*.648
+@@ -562,24 +567,40 @@
+ scene=Scene(120,[shot],world,animate,tuple(cast.values()),shader=Path('creek.glsl').read_text())
+ scene.fps=60
+ r=Renderer(scene)
+-r.w,r.h=320,568
+-mark=cv.resize(cv.imread('kr.png',-1),(30,27),interpolation=cv.INTER_AREA)
++r.w,r.h=900,1600
++mark=cv.resize(cv.imread('kr.png',-1),(68,60),interpolation=cv.INTER_AREA)
+ alpha=mark[:,:,3:]*.69/255
+ @lru_cache(None)
+ def caption(line):
+     x,y,p=overlay(line)
+     h,w=p.shape[:2]
+     p=p.astype(np.float32);p[:,:,:3]*=p[:,:,3:]/255.
+-    w,h=round(w*320/1080),round(h*568/1920)
++    w,h=round(w*720/1080),round(h*1280/1920)
+     p=cv.resize(p,(w,h),interpolation=cv.INTER_AREA)
+-    return 160-w//2,386-h//2,p
++    return 360-w//2,800-h//2,p
++def grade(f):
++    x=f.astype(np.float32)/255
++    l=x@np.array([.114,.587,.299],np.float32)
++    x=l[...,None]+(x-l[...,None])*1.02
++    x=np.clip(x,0,1)
++    x=x+.16*x*(1-x)*(1-x)*2+.05*x*(1-x)*(2*x-1)
++    x*=np.array([.992,1.0,1.008],np.float32)
++    x=np.clip(x,0,1)
++    soft=cv.GaussianBlur(x,(0,0),1.1)
++    x=np.clip(x+.35*(x-soft),0,1)
++    return (x*255+.5).astype(np.uint8)
+ def draw(t):
+-    frame=r.draw(round(t*60),still=True)
+-    frame=cv.LUT(frame,np.minimum(np.arange(256)*1.105+2,255).astype("uint8"))
++    frame=r.draw(t*60,still=True)
++    frame=cv.resize(frame,(720,1280),interpolation=cv.INTER_AREA)
++    frame=grade(frame)
++    s=t-6.417989417989418
++    if 0<=s<.55:
++        dy=14*np.exp(-s*7)*np.sin(s*42)
++        frame=cv.warpAffine(frame,np.float32([[1.03,0,-10.8],[0,1.03,-19.2+dy]]),(720,1280),flags=cv.INTER_LINEAR,borderMode=cv.BORDER_REFLECT)
+     line=next(line for a,line in reversed(subs) if a<=t)
+     x,y,p=caption(line)
+     region=frame[y:y+p.shape[0],x:x+p.shape[1]]
+     region[:]=region*(1-p[:,:,3:]/255.)+p[:,:,2::-1]
+-    region=frame[67:94,274:304]
++    region=frame[290:350,556:624]
+     region[:]=region*(1-alpha)+mark[:,:,:3]*alpha
+     return frame
+--- a/engine/renderer/__init__.py
++++ b/engine/renderer/__init__.py
+@@ -83,7 +83,7 @@
+         self.h = width * 16 // 9
+         ctx = self.ctx = create_context()
+         print(ctx.info["GL_RENDERER"], flush=True)
+-        size = (320,568)
++        size = (900,1600)
+         scale = 2 if width == 2160 else 1
+ 
+         def target(dtype="f2"):
+--- a/engine/renderer/shaders/model.frag.glsl
++++ b/engine/renderer/shaders/model.frag.glsl
+@@ -332,7 +332,7 @@
+             if(k==117||k==122){
+                 float rings=sin(32.*P.y+sin(6.*P.x));
+                 col=mix(vec3(.139,.064,.04),vec3(.64,.472,.27),.16+.67*sunlight+.14*grit+.13*mottling);
+-                if(k==117)col*=.96+.08*rings-.21*smoothstep(.77,.96,rings);
++                if(k==117)col*=.99+.03*rings-.08*smoothstep(.77,.96,rings);
+             }
+             if(k==118)col=vec3(.588,.57,.108)*(.5+.65*sunlight);
+             if(k==119||k==120||k==121||k==127){
+@@ -458,12 +458,19 @@
+             col=mix(col,cream,.86*lightEdge);
+         }else col=base+.034*grain;
+         float key=.86*smoothstep(-.63,-.32,nl)+.14*max(nl,0.);
+-        col*=mix(vec3(.855,.80,.84),vec3(1.08,1.025,.96),key);
+-        col+=vec3(.055,.073,.11)*max(n.y,0.)*col;
++        vec3 side=normalize(cross(vec3(0.,1.,0.),V));
++        vec3 L=normalize(V*.45-side*.75+vec3(0.,.55,0.));
++        float wrap=sat((dot(n,L)+.35)/1.35);
++        float occ=shadow(actor,localSun*vec4(P+n*.03,1.),.0025,.003);
++        col*=mix(k==4?vec3(.78,.63,.64):vec3(.60,.54,.70),vec3(1.25,1.18,1.07),smoothstep(.0,.85,wrap));
++        col*=mix(vec3(.90,.87,.93),vec3(1.),occ);
++        col+=vec3(.20,.18,.16)*pow(sat(dot(n,normalize(L+V))),30.)*(k==4?.7:1.);
++        col+=vec3(.30,.40,.62)*pow(1.-nv,3.)*(k==4?.3:.55);
+         if(k==5 && Q.y<.14)col=vec3(.15,.10,.15);
+         if(k==5)col*=mix(vec3(.68,.71,.81),vec3(1.),smoothstep(.77,.93,1.72-Q.y));
+         if(k==4)col+=vec3(.05,.024,.009)*max(-n.y,0.)*col;
+-        col=mix(pen,col,smoothstep(.19,.24,nv));
++        col*=mix(.76,1.,smoothstep(0.,.4,nv));
++        col+=vec3(1.,.70,.40)*pow(1.-nv,2.5)*smoothstep(-.1,.6,dot(n,normalize(light+vec3(0.,.3,0.))))*.42;
+     }
+     if(k==91){
+         vec3 q=abs(Q);
+@@ -502,7 +509,19 @@
+         if(k==90)col*=1.-.24*smoothstep(.34,.401,length(P.xz-vec2(.255,.925)));
+         if(k==91)col*=mix(vec3(.48,.73,.87),vec3(1.),smoothstep(1.83,1.89,P.y));
+     }
+-    if(k==8)col=vec3(.063,.035,.064);
++    if(k==8){
++        vec3 L=normalize(V*.45-normalize(cross(vec3(0.,1.,0.),V))*.75+vec3(0.,.55,0.));
++        col=mix(vec3(.018,.008,.024),vec3(.14,.085,.14),sat(dot(n,L)*.6+.4));
++        col+=vec3(.30,.30,.36)*pow(sat(dot(n,normalize(L+V))),22.)+vec3(.14,.20,.34)*pow(1.-nv,3.);
++    }
++    if(k>=20){
++        float lum=max(dot(col,vec3(.299,.587,.114)),.001);
++        float steps=lum*4.5;
++        float band=(floor(steps)+smoothstep(.42,.58,fract(steps))+.25)/4.75;
++        col*=mix(1.,band/lum,.42);
++        col+=vec3(.030,.026,.040)*(1.-smoothstep(.08,.45,lum));
++        col=mix(vec3(dot(col,vec3(.299,.587,.114))),col,1.12);
++    }
+     color=vec4(col,k<20?-dist:dist);
+     if(trace){
+         color=vec4(0.);
+--- a/engine/renderer/shaders/finish.frag.glsl
++++ b/engine/renderer/shaders/finish.frag.glsl
+@@ -9,8 +9,8 @@
+     vec3 c=center.rgb;
+     float R=blur*min(.02,.0063*abs(1.-focus/max(.02,abs(center.a))));
+     float blend=smoothstep(.0004,.0045,R);
+-    if(blend>.0)c=mix(c,textureLod(source,uv,min(3.4,R*405.)).rgb,.88*blend);
+-    vec3 glow=textureLod(source,uv,4.).rgb;
++    if(blend>.0)c=mix(c,textureLod(source,uv,min(4.6,R*900.)).rgb,.88*blend);
++    vec3 glow=textureLod(source,uv,5.4).rgb;
+     c+=max(vec3(0.),glow-.826)*.21;
+     c+=vec3(1.,.48,.16)*max(0.,glow.r-1.22)*.12;
+     vec3 d=ray(uv);
+@@ -31,10 +31,22 @@
+         vec2 px=1./vec2(textureSize(source,0));
+         for(int i=0;i<12;i++){
+             float a=float(i)*.523599;
+-            float depth=textureLod(source,uv+px*vec2(cos(a),sin(a))*1.7,0.).a;
++            float depth=textureLod(source,uv+px*vec2(cos(a),sin(a))*3.6,0.).a;
+             border=max(border,1.-smoothstep(-2.,1.,depth));
+         }
+-        c=mix(c,vec3(.071,.029,.069),border);
++        c=mix(c,vec3(.071,.029,.069),border*.6);
++    }
++    if(center.a>0.&&center.a<40.){
++        vec2 o=3.2/vec2(textureSize(source,0));
++        float inv=1./center.a, sum=0.;
++        for(int i=0;i<4;i++){
++            vec2 dir=i==0?vec2(1,0):i==1?vec2(-1,0):i==2?vec2(0,1):vec2(0,-1);
++            float a=textureLod(source,uv+dir*o,0.).a;
++            sum+=1./max(abs(a),.05);
++        }
++        float jump=max(0.,4.*inv-sum)/inv;
++        float ink=smoothstep(.05,.18,jump)*(1.-smoothstep(12.,30.,center.a));
++        c=mix(c,vec3(.10,.055,.09),ink*.65);
+     }
+     c*=vec3(1.034,.996,.942);
+     color=vec4(c,1.)*weight;

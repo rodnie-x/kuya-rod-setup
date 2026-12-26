@@ -1,4 +1,6 @@
 # Kuya Rod on Claude Free
+For the enhanced 720p opening use the [browser steps](README.md#phone-or-pc-browser) and [AI prompt](SETUP-PROMPT.md). The optional connector below targets the separate bridge demo.
+
 
 Keep this setup on Workers Free and standard GitHub-hosted runners in the public starter. The Worker handles small JSON messages. GitHub renders. No paid API, storage binding, custom domain or card is required. Stop if asked to purchase anything.
 
