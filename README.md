@@ -1,4 +1,47 @@
-# Kuya Rod Studio · Public starter
+# Kuya Rod · Barangay San Isidro
+
+## Paste into an agent
+
+```text
+Clone https://github.com/rodnie-x/kuya-rod-setup.git anonymously on Linux
+or fetch https://codeload.github.com/rodnie-x/kuya-rod-setup/zip/refs/heads/main
+and extract it. Read AGENTS.md and README.md. Run bash setup.sh barangay
+from the root. Verify and show the six-second MP4 privately. Use existing
+assets and local effects only. No login, paid services, pushes or uploads.
+Stop for review. If blocked, report the exact missing capability.
+```
+
+The command sets up the Python environment and renders the opening at
+320 × 568, 20 fps with local effects. No voice or music is included.
+See Linux requirements below. For an explicitly requested full visual
+demo run `.venv/bin/python barangay/build.py --full` (105.25 seconds).
+Each build prints the verified output path in work/. A text-only chat
+cannot run the renderer. Internet access is needed for the initial download.
+
+## Continuing the series
+
+Kuya Rod leads. He makes the choice, tests it, corrects a mistake and lands
+the last line. Mang Bert is his neighbor. Target 90–120 seconds of Filipino
+storytelling, explanation and dry comedy. Show the problem first, then a
+failed attempt, a visible fix, a familiar science comparison and a callback.
+Show the walk between locations. Keep both characters in shared action,
+overlap camera moves and hold still for reactions and physical tests.
+
+The public example contains animation source and substitute captions.
+The private scripts, approved history, voice and final mix are excluded.
+Use barangay/start.json for the starting map and cast. To continue the demo,
+keep Bert’s house, garage, sofa, fan and fenced mango sprout. Rod lives next
+door. The wheel beside the bridge turns without a generator. No car or AC.
+Keep new episodes and numbered history files locally under work/. See
+barangay/story.py for the state planner. Pass the last approved state and
+a draft to plan(). Save a proposed change only after review. The legacy
+approval verifier in the private project is separate from this demo.
+
+Edit scene code in barangay/src/ for new actions. replay.py maps the
+scene clocks, irrigation.py defines the creek and wheel, and timing.py
+reads the demo captions. Changing text alone does not stage a new story.
+
+## Separate ice demo
 
 Render a silent 15-second animation on Linux with the sunlight look, stitched
 jacket, original hands, animated ice and bowl, rice valley, tracking camera,

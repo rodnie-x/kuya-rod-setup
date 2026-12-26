@@ -1,7 +1,10 @@
 # Kuya Rod public starter
-Read README.md. Use anonymous access and keep all outputs under work/.
-Run bash setup.sh once and use .venv/bin/python for later renders.
-The sample is silent by design. Never substitute a paid voice or fetch recordings.
-Keep the textured 2.5D host, dark outlines, original mitten hands, motivated gestures,
-sunlight, 3D props, tracking camera, single-line captions and upper-right KR mark.
-Verify the actual MP4 before reporting success. Keep drafts private. Stop for review.
+
+Read README.md. Use anonymous access. Keep generated files under work/.
+For the San Isidro series run bash setup.sh barangay. This six-second
+sample has procedural effects and original demo captions. For the separate
+silent ice demo run bash setup.sh ice. Reuse .venv/bin/python afterward.
+Never request credentials or fetch recordings. No paid services or publication.
+Keep the textured 2.5D cast, original hands, grounded shadows, tracking
+camera, single-line captions and KR mark. Verify the MP4 before reporting
+success. Show it privately and wait for feedback.

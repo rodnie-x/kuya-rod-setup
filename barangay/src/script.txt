@@ -1,0 +1,52 @@
+0 25 N Sa San Isidro,|may plano na naman|si Mang Bert.
+5 30 N Dito raw mismo.
+7 32 N Sa ilalim ng puno.
+9 0 R Bert, teka lang!
+11.5 9 B Bakit, Rod?
+13 7 R Sigurado ka?
+15 11 B Siyempre naman!
+18 15 N Tuwing hapon,
+20 18 N dito sila|nagpapahinga.
+23 7 R Paano na tayo?
+25 22 B Doon sa loob!
+28 36 N Sinukat ni Bert.
+31 39 N Nagtayo ng poste.
+34 42 N Sinundan ng pader.
+37 45 N At ng bubong.
+39.65 47.65 N Araw-araw,
+41 48 N may ginagawa.
+44 120 N Hanggang sa wakas,
+47 54 N puwede nang|magpahinga.
+50 49 N Pumasok sila.
+53 52 N Tahimik.
+55 55 N Walang hangin.
+57.5 57.5 N Mainit.
+59 58 N Mas mainit.
+60.5 60 N Sobrang init.
+62 58 B Rod, ang init!
+65 61 N Pati ang fan,
+67 63 N todo na.
+68 64 N Isa.
+69 65 N Dalawa.
+70 64 B Tatlo na ’yan!
+73 70 R Labas tayo, Bert.
+76 74 B Sige na nga.
+78 92 N Tinuro ni Rod
+81 76 N ang dating puwesto
+83 78 N ng puno.
+85 79 N Sa ilalim nito,
+88 82 N may lilim.
+90 86 N Sa init ng araw,
+92 89 N mas mainit
+94 15 N ang nasisikatan.
+96 92 N Dati, ang mga dahon
+99.5 15 N ay nagbibigay|ng lilim.
+102 58 N May tubig ding|sumisingaw.
+105 70 R Nakakapresko ’yon.
+107 107 N Lumipas ang gabi.
+109 109 N May bagong usbong!
+111 7 R Ingatan natin.
+112.5 11 N Inayos ni Bert|ang garahe.
+115.5 9 B Presko rito!
+117 7 R At ang kotse?
+118.5 9 B Susunod na!

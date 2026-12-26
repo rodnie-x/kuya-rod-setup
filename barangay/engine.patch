@@ -1,0 +1,401 @@
+--- a/engine/characters/__init__.py
++++ b/engine/characters/__init__.py
+@@ -190,11 +190,12 @@
+     A = rot(yaw)
+     B = A @ roll(bank) @ tilt(lean)
+     phase = min(who, 13)
+-    H = A @ rot(turn) @ roll(bank * 1.1 + 0.043 * sin(t * 4 + phase)) @ tilt(nod)
+-    L = {4: 1.184, 5: 1.59, 6: 1.48}.get(who, 1.36)
+-    w = {4: 0.50, 5: 0.31, 7: 0.417}.get(who, 0.36)
+-    hip = o + A @ V(0.031 * sin(t * 4 + phase), L + 0.014 * sin(t * 6 + phase) + bob, 0)
+-    head = hip + B @ V(0, 1.49, 0.082)
++    H = A @ rot(turn) @ roll(bank + m.headtilt) @ tilt(nod)
++    L = {4: 1.184, 5: 1.59, 6: 1.48}.get(who, .53)
++    w = {4: 0.50, 5: 0.31, 7: 0.417}.get(who, .406)
++    hip = o + A @ V(0, L + .009*sin(t*3)*(1-m.still) + bob, 0)
++    m.chest=lambda x,y,z: hip+B@V(x,y,z)
++    head = hip + B @ V(0, 1.49-.045*m.shrug, 0.082)
+     m.shape(
+         hip,
+         w * V(0.009, 0.54, 0.78, 0.953, 1.056, 1.01, 0.934, 0.87, 0.61, 0.001),
+@@ -432,7 +433,7 @@
+         ankle = foot + up * 0.041
+         thigh = body(d * 0.144, 0.06, 0)
+         knee = (thigh + ankle) * 0.5 + A @ V(
+-            0.033 * d, 0, 0.081 + max(0.0, L - np.linalg.norm(thigh - ankle)) * 0.59
++            0.064 * d, 0, 0.081 + max(0.0, L - np.linalg.norm(thigh - ankle)) * 0.59
+         )
+         m.leg(ankle, knee, thigh, d)
+         if who == 4:
+@@ -441,17 +442,17 @@
+             m.ball(foot + footA @ V(0.028 * d, 0.145, 0.081), (0.113, 0.041, 0.087), 7, slot, footA)
+         else:
+             m.rod(ankle, toe + up * 0.041, 0.041, 8, d)
+-            m.ball(toe + up * 0.041, 0.041, 8, d, n=9, m=7)
++            m.ball(toe + up * 0.052, (.078,.046,.081), 8, d, n=9, m=7)
+         m.soles.append((foot, toe))
+         if anchor is not None:
+             m.contacts.append((id or spec.name, d, anchor, foot, toe))
+-        sh = body(min(0.39, w * 0.92) * d, 0.872, 0.034)
++        sh = body(min(0.39, w * 0.92) * d, 0.872+.065*m.shrug, 0.034)
+         hand = (
+             hands[i]
+             if hands is not None and hands[i] is not None
+             else body(d * (w + 0.136), 0.036 + 0.05 * sin(5 * t + d), 0.094)
+         )
+-        bend = V(0.108 * d, -0.18 if hand[1] > hip[1] + 0.3 else -0.02, -0.127)
++        bend = V(0.108 * d, -0.065 - 0.13 * np.clip((hand[1]-.82)/0.5,0,1), -0.127)
+         m.leg(sh, (sh + hand) / 2 + B @ bend, hand, d, 0.032)
+         mitten(m, hand, sh, d, B)
+     return head, H
+--- a/engine/lighting/__init__.py
++++ b/engine/lighting/__init__.py
+@@ -4,7 +4,7 @@
+
+ SUNS = {
+     "dawn": ((-0.942, 0.255, 0.206), 1.0, 0.0),
+-    "noon": ((-0.697, 0.68, 0.221), 0.0, 0.0),
++    "noon": ((-.24,.96,.135), 0.0, 0.0),
+     "dusk": ((0.856, 0.24, -0.35), 0.86, 0.24),
+     "night": ((0.45, 0.62, -0.64), 0.0, 0.94),
+     "alpine": ((-0.824, 0.557, -0.105), 0.0, 0.0),
+--- a/engine/renderer/__init__.py
++++ b/engine/renderer/__init__.py
+@@ -83,7 +83,7 @@
+         self.h = width * 16 // 9
+         ctx = self.ctx = create_context()
+         print(ctx.info["GL_RENDERER"], flush=True)
+-        size = {540: ((360,640) if __import__("os").getenv("KR_DRAFT") else (1080, 1920)), 1080: (1350, 2400), 2160: (2700, 4800)}[width]
++        size = (320,568)
+         scale = 2 if width == 2160 else 1
+
+         def target(dtype="f2"):
+@@ -143,8 +143,8 @@
+             tex.repeat_x = tex.repeat_y = False
+             return ctx.framebuffer(depth_attachment=tex), tex
+
+-        self.static, self.sun = shadow(1536 * scale)
+-        self.dynamic, self.sh = shadow(1024 * scale)
++        self.static, self.sun = shadow(1024 * scale)
++        self.dynamic, self.sh = shadow(896 * scale)
+         _set_uniform(self.post, mipOffset=float(scale - 1))
+         self.current = None
+         for p in (self.model, self.sky, self.post, self.snow):
+@@ -182,7 +182,7 @@
+                 if data.nbytes > buf.size:
+                     buf.orphan(data.nbytes)
+                 buf.write(data)
+-        loc = sunlight(eye - basis[:, 2] * focus, 12.0, self.light, self.sh.width)
++        loc = sunlight(V(.46,2.45,-.34), 5.9, self.light, self.sh.width)
+         ctx = self.ctx
+
+         args = dict(
+@@ -208,7 +208,7 @@
+         if geom is not None:
+             self.cast.render(vertices=i.size)
+         self.img.use()
+-        self.img.clear(.18,.25,.35,12.)
++        self.img.clear(.18,.25,.35,100.)
+         self.signs.use(6)
+         self.letters.use(1)
+         self.field.use(2)
+@@ -242,6 +242,12 @@
+         self.final.use()
+         self.ct.build_mipmaps()
+         self.ct.use(5)
++        if not hasattr(self,'valley'):
++            land=Image.open('valley.png').convert('RGB')
++            self.valley=ctx.texture(land.size,3,land.tobytes())
++            self.valley.build_mipmaps()
++        self.valley.use(7)
++        self.post['valley'].value=7
+         blur = 0.49 + 0.46 * ease(12, 3, focus)
+         _set_uniform(self.post, weight=weight, focus=focus, blur=blur, **args)
+         ctx.enable(gl.BLEND)
+@@ -277,7 +283,7 @@
+
+     def _mask(self):
+         self.img.use()
+-        self.img.clear(.18,.25,.35,12.)
++        self.img.clear(.18,.25,.35,100.)
+         self.ctx.enable(gl.DEPTH_TEST)
+         _set_uniform(self.model, trace=True)
+         if self.land:
+@@ -300,7 +306,7 @@
+         vp = project(np.r_[m.eye, 0, 0, -1, 9, 16, 0])[3]
+         _set_uniform(self.model, trace=True, eye=m.eye, vp=vp.T, palette=_palette(m, (spec,)))
+         self.img.use()
+-        self.img.clear(.18,.25,.35,12.)
++        self.img.clear(.18,.25,.35,100.)
+         self.ctx.enable(gl.DEPTH_TEST)
+         self.people.render(vertices=i.size)
+         return (
+--- a/engine/renderer/shaders/costume.glsl
++++ b/engine/renderer/shaders/costume.glsl
+@@ -111,7 +111,7 @@
+     vec3 eyeInk=palette[slot+7], lips=palette[slot+8];
+     vec2 e=q-vec2(.148,-.014);
+     bool worried=mood==2||mood==6;
+-    float slope=worried?-.38:mood==4?.43:.19;
++    float slope=worried?-.38:mood==4?.46:.085;
+     if(bar(e,vec2(-.076,.125-.076*slope),vec2(.074,.125+.074*slope))<.015)c=eyeInk;
+     if(mood==5||mood==3){
+         if(abs((mood==3?abs(e.y):e.y)-.018+.46*e.x)<.014&&abs(e.x)<.07)c=eyeInk;
+@@ -121,7 +121,7 @@
+             if(d<.094)c=eyeInk;
+             if(d<.071)c=vec3(1.);
+         }
+-        vec2 pupil=e+vec2(.011*side,.008);
++        vec2 pupil=e+vec2(.006*side+(who==14.?.016:-.016)*side,.008);
+         if(length(pupil*vec2(1.,.78))<.047)c=eyeInk;
+         if(length(pupil-vec2(-.009*side,.024))<.014)c=vec3(1.);
+         if(mood==4||(!worried&&who!=16.)){
+@@ -135,11 +135,11 @@
+         if(length((p+vec2(0.,.079))*vec2(.8,1.))<.021)c=vec3(.93,.52,.27);
+         if(length(vec2(mod(q.x-.007,.038)-.019,q.y+.108+.011*cos(85.*q.x)))<.009&&abs(q.x-.268)<.054)c=vec3(.71,.248,.126);
+     }
+-    float talk=sat(glint);
++    float talk=sat(who==14.?-glint:glint);
+     float w=burst.x;
+-    float h=.008+.081*talk;
+-    float curve=(mood==1?.019:mood==4?-.006:.005)*(1.-talk);
+-    vec2 d=vec2(p.x/w,(p.y+.197+.033*talk-curve*sq(p.x/w))/h);
++    float h=.011+.086*talk;
++    float curve=(mood==1?.019:worried?-.032:mood==4?-.006:.001)*(1.-talk);
++    vec2 d=vec2(p.x/w,(p.y+.214+.033*talk-curve*sq(p.x/w))/h);
+     float shape=pow(abs(d.x),2.25)+sq(d.y);
+     if(shape<1.)c=lips;
+     if(shape<.77&&talk>.05){
+@@ -148,8 +148,8 @@
+         if(d.y>.82-1.11*burst.y+.18*sq(d.x))c=vec3(.998,.946,.862);
+         if(burst.y>.76&&d.y<-.22)c=vec3(.94,.835,.76);
+     }
+-    if(q.x<.112&&abs(p.y+.113+.19*q.x)<.013)c=palette[slot+4];
+-    if(length(p-vec2(-.157,-.245))<.009)c=eyeInk;
++    if(who==15.&&q.x<.112&&abs(p.y+.113+.19*q.x)<.013)c=palette[slot+4];
++    if(who==15.&&length(p-vec2(-.157,-.245))<.014)c=eyeInk;
+     return c;
+ }
+ vec3 beanClothes(float who){
+--- a/engine/renderer/shaders/finish.frag.glsl
++++ b/engine/renderer/shaders/finish.frag.glsl
+@@ -1,15 +1,15 @@
+ in vec2 uv;
+ out vec4 color;
+-uniform sampler2D source;
++uniform sampler2D source,valley;
+ uniform float focus,blur,weight;
+ uniform vec2 texel;
+ uniform float mipOffset;
+ void main(){
+     vec4 center=textureLod(source,uv,0.);
+     vec3 c=center.rgb;
+-    float R=blur*min(.02,.0063*abs(1.-focus/max(.02,center.a)));
++    float R=blur*min(.02,.0063*abs(1.-focus/max(.02,abs(center.a))));
+     float blend=smoothstep(.0004,.0045,R);
+-    if(blend>.0)c=mix(c,textureLod(source,uv,min(3.4,R*900.)).rgb,.88*blend);
++    if(blend>.0)c=mix(c,textureLod(source,uv,min(3.4,R*405.)).rgb,.88*blend);
+     vec3 glow=textureLod(source,uv,4.).rgb;
+     c+=max(vec3(0.),glow-.826)*.21;
+     c+=vec3(1.,.48,.16)*max(0.,glow.r-1.22)*.12;
+@@ -22,5 +22,20 @@
+     vec2 m=(uv-.5)*vec2(1.24,1.);
+     c*=1.-.33*pow(dot(m,m),1.52);
+     c+=(hash(gl_FragCoord.xy+fract(tm)*111.)-.5)*.003;
++    vec2 st=vec2(.41,.363)+vec2(.84,-.83)*d.xy+vec2(0.,-.44*basis[2].y)+vec2(eye.x,-eye.y+3.)*.009;
++    vec3 view=textureLod(valley,clamp(st,.005,.995),.1).rgb;
++    if(center.a>90.)c=view;
++    c+=vec3(.06,.035,.008)*pow(1.-uv.x,3.)*uv.y;
++    if(center.a>=0.){
++        float border=0.;
++        vec2 px=1./vec2(textureSize(source,0));
++        for(int i=0;i<12;i++){
++            float a=float(i)*.523599;
++            float depth=textureLod(source,uv+px*vec2(cos(a),sin(a))*1.7,0.).a;
++            border=max(border,1.-smoothstep(-2.,1.,depth));
++        }
++        c=mix(c,vec3(.071,.029,.069),border);
++    }
++    c*=vec3(1.034,.996,.942);
+     color=vec4(c,1.)*weight;
+ }
+--- a/engine/renderer/shaders/model.frag.glsl
++++ b/engine/renderer/shaders/model.frag.glsl
+@@ -325,8 +325,62 @@
+             if(k!=48&&k!=65)col+=.067*grit;
+         }
+         paint(col,k,P,n,nl,a,grit);
++        if(k>=117){
++            float mottling=texture(field,P.xy*.82+P.zy*.44).r-.5;
++            float sunlight=sat(.47*max(0.,nl)+.21*n.y+.31*sh+.06);
++            float variation=sin(P.x*3.+P.z*1.7+P.y*1.53)*.07;
++            if(k==117||k==122){
++                float rings=sin(32.*P.y+sin(6.*P.x));
++                col=mix(vec3(.139,.064,.04),vec3(.64,.472,.27),.16+.67*sunlight+.14*grit+.13*mottling);
++                if(k==117)col*=.96+.08*rings-.21*smoothstep(.77,.96,rings);
++            }
++            if(k==118)col=vec3(.588,.57,.108)*(.5+.65*sunlight);
++            if(k==119||k==120||k==121||k==127){
++                vec3 base=k==119?vec3(.029,.177,.082):vec3(.025,.251,.097);
++                vec3 bright=k==127?vec3(.546,.825,.116):vec3(.633,.855,.125);
++                float l=sat(.17+.52*sunlight+.31*v+variation-.15+.17*mottling);
++                col=mix(base,bright,l*l);
++                if(k==120)col=vec3(.47,.617,.214)*(.71+.31*nl);
++                if(k==121)col*=.86+.17*cos(Q.y*3.3)+.052*sin(Q.x*19.);
++                if(k==127)col*=.49+.58*Q.y;
++            }
++            if(k==123||k==124){
++                float f=clamp(.08+.58*sunlight+.34*v+variation+.35*mottling+.21*grit,0.,1.);
++                if(k==123)f*=.79;
++                col=mix(vec3(.016,.135,.064),vec3(.418,.756,.092),smoothstep(.14,1.11,f));
++                if(k==124)col+=vec3(.036,.051,.008)*max(0.,1.-abs(Q.x));
++            }
++            if(k==125)col=mix(vec3(1.12,.48,.006),vec3(1.09,.87,.06),v)*(.5+.66*sunlight);
++            if(k==126)col=mix(vec3(.944,.066,.012),vec3(1.17,.548,.021),v)*(.74+.28*sunlight);
++            if(k==128||k==129)col=mix(vec3(.189,.384,.045),vec3(.703,.795,.061),.43+.17*sin(2.6*P.z)+.22*grit+.156*mottling)*(.55+.5*sh);
++            if(k==130)col=mix(vec3(.016,.177,.142),vec3(.19,.448,.142),sat(.42*sunlight+.23*v+.24*mottling));
++            if(k==131)col=mix(vec3(.373,.214,.113),vec3(.952,.769,.537),v)*(.65+.35*nl);
++            if(k==132)col=mix(vec3(.029,.157,.032),vec3(.55,.773,.103),sat(.04+.49*Q.y+.22*v+.16*nl+.122*variation));
++            if(k>=119&&k<=124&&k!=122){
++                float sunlit=smoothstep(.11,.77,sh)*(.52+.36*max(nl,0.)+.18*variation);
++                col+=vec3(.104,.139,.007)*sunlit;
++                col*=vec3(1.05,1.08,.94);
++            }
++            if(k<=127)col*=mix(vec3(.59,.681,.66),vec3(1.),sh);
++        }
++        if(k==116){
++            float r=abs(Q.y);
++            float ribs=abs(fract(11.*Q.x+.92*r+.13*sin(Q.x*11.))-.5);
++            col=mix(vec3(.48,.255,.024),vec3(1.1,.772,.087),.45+.34*Q.y+.26*sin(4.*Q.x)+.16*grit);
++            col+=vec3(.171,.14,.031)*(1.-smoothstep(.00,.062,ribs));
++            col=mix(col,vec3(1.1,.87,.29),1.-smoothstep(.01,.048,r));
++        }
++        if(k==109){col*=.63+.58*v;col+=vec3(.08,.132,.024)*v*(1.-abs(Q.x));if(abs(Q.x)<.036)col+=.055;}
+     }
+     float fog=1.-exp(-mix(.0068,.00153,wide)*max(0.,dist-6.));
++    if(k>=117)fog=smoothstep(6.,40.,dist)*.53;
++    if(k==130)fog=.59;
++    if(k==85||k==92||(k==83&&P.y<.04)){
++        vec2 q=P.xz+.04*vec2(sin(sec*1.25),cos(sec*1.48));
++        float shadePatch=texture(field,q*.32).r+.33*texture(field,q*.78).r;
++        float under=smoothstep(1.04,2.22,abs(P.x-.86)+P.z*.29);
++        col*=1.-under*(.11+.23*smoothstep(.55,.97,shadePatch));
++    }
+     if(k==21)fog=.42+.36*smoothstep(90.,275.,dist);
+     if(k>=20&&k!=20&&k!=24&&k!=43){
+         col*=mix(vec3(1.),mix(vec3(.76,.727,.911),vec3(1.16,.914,.724),smoothstep(-.17,.48,nl)),dawn);
+@@ -356,7 +410,7 @@
+     if(k==20||k==24){
+         col+=snowShade*vec3(-.044,-.026,.065)*dawn;
+     }
+-    if((k==20||k==31||k==44||k==68)&&n.y>.56&&dist<140.){
++    if((k==20||k==31||k==44||k==68||k==92)&&n.y>.56&&dist<140.){
+         float occlusion=0.;
+         for(int i=0;i<count;i++){
+             vec3 a=pads[2*i],d=pads[2*i+1]-a;
+@@ -368,7 +422,88 @@
+         }
+         col*=1.-vec3(.98,.891,.61)*occlusion;
+     }
+-    color=vec4(col,dist);
++    if(k==4 || k==5 || k==6 || k==7){
++        vec3 base=k==4?face(V,n,nv):beanClothes(v);
++        vec3 pen=vec3(.087,.041,.098), cream=vec3(1.,.935,.74);
++        float grain=texture(field,Q.xy*.69+Q.z*.11).r-.5;
++        float shade=smoothstep(-.15,.13,nl);
++        float lightEdge=(1.-smoothstep(.22,.33,nv))*smoothstep(.03,.5,nl);
++        if(k==4){
++            float skin=smoothstep(.48,.89,base.r)*(1.-smoothstep(.69,.92,base.b));
++            col=mix(base,mix(base,vec3(1.,.965,.92),.78)+.03*grain,skin);
++            col+=.10*lightEdge*skin;
++        }else if(k==6){
++            float strand=Q.y-.46*Q.x+.48*Q.x*Q.x+.035*sin(Q.x*5.);
++            float fibers=sin(strand*72.+sin(Q.x*9.));
++            col=vec3(.115,.065,.125)+vec3(.21,.14,.15)*smoothstep(-.55,.86,n.y);
++            col+=.032*fibers+.052*grain;
++            col+=vec3(.42,.315,.27)*exp(-sq((n.y-.58)*9.))*smoothstep(.1,.6,nv);
++            col=mix(col,cream,.88*lightEdge);
++        }else if(k==5){
++            float x=abs(Q.x),y=Q.y;
++            float weave=.019*sin(y*123.)+.023*sin(Q.x*118.+sin(y*16.))+.09*grain;
++            float seam=x-.053-.085*y;
++            col=base;
++            if(seam>0.)col=(v==14.?vec3(.81,.32,.12):vec3(.16,.60,.39))+weave;
++            else col=vec3(1.,.945,.80)+.45*weave;
++            if(abs(seam)<.009)col=pen;
++            if(abs(seam-.025)<.0048&&fract(y*22.)<.57)col=cream;
++            vec2 p=vec2(x-.223,y-.586);
++            float edge=max(abs(p.x)-.069,max(p.y-.083,-p.y-.097+abs(p.x)*.41));
++            if(edge<.006&&Q.z>.06){
++                col=edge>-.006||abs(p.y-.036+.31*abs(p.x))<.006?pen:col*1.08;
++                if(abs(edge+.018)<.004&&fract((p.x+p.y)*29.)<.6)col=cream;
++                if(length(p-vec2(0,.057))<.012)col=cream;
++            }
++            col=mix(col,cream,.86*lightEdge);
++        }else col=base+.034*grain;
++        float key=.86*smoothstep(-.63,-.32,nl)+.14*max(nl,0.);
++        col*=mix(vec3(.855,.80,.84),vec3(1.08,1.025,.96),key);
++        col+=vec3(.055,.073,.11)*max(n.y,0.)*col;
++        if(k==5 && Q.y<.14)col=vec3(.15,.10,.15);
++        if(k==5)col*=mix(vec3(.68,.71,.81),vec3(1.),smoothstep(.77,.93,1.72-Q.y));
++        if(k==4)col+=vec3(.05,.024,.009)*max(-n.y,0.)*col;
++        col=mix(pen,col,smoothstep(.19,.24,nv));
++    }
++    if(k==91){
++        vec3 q=abs(Q);
++        float edge2=min(max(q.x,q.y),min(max(q.x,q.z),max(q.z,q.y)));
++        float edgeGlow=smoothstep(.122,.167,edge2);
++        float fres=pow(1.-nv,2.);
++        float vein=sin(29.*Q.x+17.*Q.z+10.*Q.y);
++        col=mix(vec3(.11,.56,.83),vec3(.64,.95,1.),.39+.28*nl+.24*n.y+Q.y+.055*vein);
++        col+=vec3(.22,.16,.12)*edgeGlow+.18*fres+.45*high;
++    }
++    if(k==89){
++        float ring=abs(Q.y-.204);
++        vec3 glaze=(ring<.011||Q.y>.25||Q.y<.035)?vec3(.06,.38,.43):vec3(.99,.9,.71);
++        col=glaze*(.51+.49*max(0.,nl)+.14*n.z)+.52*high;
++    }
++    if(k==90){
++        float ripple=sin(length(P.xz-vec2(.255,.925))*86.-tm*3.);
++        col=mix(vec3(.06,.51,.67),vec3(.44,.89,.95),.5+.07*ripple+.18*n.z)+.45*high;
++    }
++    if(k>=80 && k<116){
++        float canopy=shadow(shade,solar*vec4(P+n*.005,1.),.0016,.0018);
++        col*=mix(vec3(.67,.748,.819),vec3(1.),canopy);
++    }
++    if((k>=80 && k<116) || k==90 || k==91 || k==89 || k==83){
++        vec4 coord=localSun*vec4(P+n*.004,1.);
++        float lit=shadow(actor,coord,.0014,.0013);
++        lit=mix(lit,shadow(actor,coord,.0036,.0034),.45);
++        float amount=(k==90?.32:k==91?.18:.52);
++        col*=mix(vec3(1.)-amount*vec3(1.,.84,.56),vec3(1.),lit);
++        if(k==81 && n.y>.8){
++            float d=length(P.xz-vec2(.255,.925));
++            col*=1.-.54*(1.-smoothstep(.23,.38,d));
++            col+=vec3(.042,.019,.001)*lit;
++        }
++        if(k==89)col*=.66+.34*smoothstep(0.,.105,Q.y);
++        if(k==90)col*=1.-.24*smoothstep(.34,.401,length(P.xz-vec2(.255,.925)));
++        if(k==91)col*=mix(vec3(.48,.73,.87),vec3(1.),smoothstep(1.83,1.89,P.y));
++    }
++    if(k==8)col=vec3(.063,.035,.064);
++    color=vec4(col,k<20?-dist:dist);
+     if(trace){
+         color=vec4(0.);
+         if(k==4){
+--- a/engine/renderer/shaders/model.vert.glsl
++++ b/engine/renderer/shaders/model.vert.glsl
+@@ -6,6 +6,13 @@
+ void main(){
+     k=int(kind);seedValue=seed;
+     P=pos;Q=uv3;N=nrm;
++    if(k==119||k==121||k==124||k==127){
++        float w=sin(sec*1.86+P.x*1.4+P.z*.78)+.32*sin(sec*3.4+P.x*4.3);
++        float a=k==119?.009:k==127?.012:.016;
++        P.x+=a*w*clamp(Q.y,0.,1.);
++        P.y+=.59*a*cos(.91*P.x+sec*2.1+P.y)*clamp(Q.y,0.,1.);
++    }
++    if(k==109){P.x+=.026*uv3.y*sin(sec*2.8+P.x*2.9+P.z*3.4);P.y+=.018*uv3.y*cos(sec*2.1+P.x*4.2+P.y*5.);}
+     if(k==20)deform(P,N);
+     gl_Position=vp*vec4(P,1.);
+ }

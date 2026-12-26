@@ -1,0 +1,82 @@
+{
+  "episode": 0,
+  "day": 0,
+  "season": 1,
+  "town": "San Isidro",
+  "region": "province",
+  "map": {
+    "mango": [
+      0.94,
+      0,
+      -0.35
+    ],
+    "lot": [
+      -0.6,
+      0,
+      -2.4
+    ],
+    "road": [
+      0,
+      0,
+      1.8
+    ],
+    "neighbor": [
+      -5.51,
+      0,
+      -3.02
+    ],
+    "garage": [
+      3.26,
+      0,
+      -1.52
+    ],
+    "wheel": [
+      -1.36,
+      0.36,
+      6.9
+    ],
+    "bridge": [
+      0.045,
+      0.077,
+      6.9
+    ],
+    "channel_z": 6.9
+  },
+  "cast": {
+    "R": [
+      "Kuya Rod",
+      "swept",
+      "#ecac79",
+      "#388570",
+      "#fff6e5",
+      "#151325"
+    ],
+    "B": [
+      "Mang Bert",
+      "knit",
+      "#cc824d",
+      "#c65229",
+      "#ffdf91",
+      "#2c1923",
+      "#ca4228"
+    ]
+  },
+  "mango": "mature",
+  "house": "complete",
+  "ac": "absent",
+  "memories": [],
+  "relationships": {
+    "R-B": "magkapitbahay"
+  },
+  "garage": "absent",
+  "fence": false,
+  "furniture": "living room",
+  "car": false,
+  "wheel": "turning freely",
+  "generator": "absent",
+  "bridge_light": "absent",
+  "residents": {
+    "lot": "B",
+    "neighbor": "R"
+  }
+}
