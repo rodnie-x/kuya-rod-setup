@@ -1,0 +1,86 @@
+--- a/replay.py
++++ b/replay.py
+@@ -19,13 +19,14 @@
+     if 1725 <= i < 1860:
+         return ('runshortdusk' if i < 1790 else 'runshortneighbor'), i/20
+     # Removed the superseded 'Tapos na ang bahay' and window lines.
+-    at = i/20 + (3.11 if 676 <= i < 1725 else 0)
++    at = i/60
+     t = float(np.interp(at,cuts,clock))
+     return next(name for start,name in reversed(stages) if t>=start), t
+ 
+ if __name__=='__main__':
+     import itertools, subprocess
+     first,last=map(int,sys.argv[1:3])
++    if not 0 <= first < last <= 360: raise ValueError("Opening only")
+     if len(sys.argv)==3:
+         # Isolate each OpenGL context. Only the child writes to the raw pipe.
+         for name,group in itertools.groupby(range(first,last),lambda i:frame(i)[0]):
+@@ -38,5 +39,5 @@
+         scene=importlib.import_module(sys.argv[3])
+         for i in range(first,last):
+             image=scene.draw(frame(i)[1])
+-            assert image.shape==(1280,720,3) and image.dtype==np.uint8
++            assert image.shape==(3840,2160,3) and image.dtype==np.uint8
+             stream.write(image.tobytes())
+--- a/engine/renderer/__init__.py
++++ b/engine/renderer/__init__.py
+@@ -83,7 +83,7 @@
+         self.h = width * 16 // 9
+         ctx = self.ctx = create_context()
+         print(ctx.info["GL_RENDERER"], flush=True)
+-        size = (900,1600)
++        size = (2160,3840)
+         scale = 2 if width == 2160 else 1
+ 
+         def target(dtype="f2"):
+--- a/runlot.py
++++ b/runlot.py
+@@ -567,17 +567,18 @@
+ scene=Scene(120,[shot],world,animate,tuple(cast.values()),shader=Path('creek.glsl').read_text())
+ scene.fps=60
+ r=Renderer(scene)
+-r.w,r.h=900,1600
+-mark=cv.resize(cv.imread('kr.png',-1),(68,60),interpolation=cv.INTER_AREA)
++cv.setNumThreads(2)
++r.w,r.h=2160,3840
++mark=cv.resize(cv.imread('kr.png',-1),(204,180),interpolation=cv.INTER_AREA)
+ alpha=mark[:,:,3:]*.69/255
+ @lru_cache(None)
+ def caption(line):
+     x,y,p=overlay(line)
+     h,w=p.shape[:2]
+     p=p.astype(np.float32);p[:,:,:3]*=p[:,:,3:]/255.
+-    w,h=round(w*720/1080),round(h*1280/1920)
++    w,h=2*w,2*h
+     p=cv.resize(p,(w,h),interpolation=cv.INTER_AREA)
+-    return 360-w//2,800-h//2,p
++    return 1080-w//2,2400-h//2,p
+ def grade(f):
+     x=f.astype(np.float32)/255
+     l=x@np.array([.114,.587,.299],np.float32)
+@@ -591,16 +592,19 @@
+     return (x*255+.5).astype(np.uint8)
+ def draw(t):
+     frame=r.draw(t*60,still=True)
+-    frame=cv.resize(frame,(720,1280),interpolation=cv.INTER_AREA)
+-    frame=grade(frame)
++    for y0 in range(0,3840,240):
++        lo=max(0,y0-8)
++        if y0==0: graded=np.empty_like(frame)
++        graded[y0:y0+240]=grade(frame[lo:y0+248])[y0-lo:y0-lo+240]
++    frame=graded
+     s=t-6.417989417989418
+     if 0<=s<.55:
+-        dy=14*np.exp(-s*7)*np.sin(s*42)
+-        frame=cv.warpAffine(frame,np.float32([[1.03,0,-10.8],[0,1.03,-19.2+dy]]),(720,1280),flags=cv.INTER_LINEAR,borderMode=cv.BORDER_REFLECT)
++        dy=42*np.exp(-s*7)*np.sin(s*42)
++        frame=cv.warpAffine(frame,np.float32([[1.03,0,-32.4],[0,1.03,-57.6+dy]]),(2160,3840),flags=cv.INTER_LINEAR,borderMode=cv.BORDER_REFLECT)
+     line=next(line for a,line in reversed(subs) if a<=t)
+     x,y,p=caption(line)
+     region=frame[y:y+p.shape[0],x:x+p.shape[1]]
+     region[:]=region*(1-p[:,:,3:]/255.)+p[:,:,2::-1]
+-    region=frame[290:350,556:624]
++    region=frame[870:1050,1668:1872]
+     region[:]=region*(1-alpha)+mark[:,:,:3]*alpha
+     return frame

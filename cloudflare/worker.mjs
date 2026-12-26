@@ -10,10 +10,11 @@ const styledSchema = (properties={}) => {
   return spec
 }
 const tools = [
+  {name:'preview_4k60',description:'Only on explicit 4K request. Run one public 6s vertical 2160x3840 60 fps opening. No uploads or story inputs. Use render_status.',inputSchema:schema()},
   {name:'enhanced_preview',description:'Default Kuya Rod opening. Submit the fixed public 6s 720x1280 sample once on request. No source upload, private inputs or credentials. Track via render_status.',inputSchema:schema()},
   {name:'list_styles',description:'List bridge styles for both actors without rendering.',inputSchema:schema()},
   {name:'bridge_test',description:'Run one public six-second generic bridge demo, 320x568, 20 fps. No private inputs.',inputSchema:styledSchema()},
-  {name:'render_status',description:'Check the returned ticket. Poll every 20 seconds. Do not re-submit.',inputSchema:schema({ticket:{type:'string',pattern:'^(kr-)?[a-f0-9]{16}$'}})},
+  {name:'render_status',description:'Check the returned ticket. Poll every 20 seconds. Do not re-submit.',inputSchema:schema({ticket:{type:'string',pattern:'^(kr-|uhd-)?[a-f0-9]{16}$'}})},
   {name:'public_render',description:'Only with explicit user approval for public release of the exact plan. No private scripts. 6 or 90–120 seconds. Each shot is [whole second starting at zero,R/B/N,wide/pair/rod/bert/wheel/lamp/feet/drive/coffee,ask/point/idle/shrug/search/fit/test/fix/light/aim/find/pour/offer/sip,caption]. Split short phrases with |.',inputSchema:styledSchema({approved_public:{type:'boolean'},plan:schema({seconds:{type:'integer'},shots:{type:'array',items:{type:'array'},maxItems:60}})})}
 ]
 function valid(p){
@@ -38,9 +39,10 @@ async function call(env,name,args){
   if(name==='list_styles' && !Object.keys(args).length)
     return {default:styles[0],styles}
   const enhanced=name==='enhanced_preview'||(name==='render_status'&&typeof args.ticket==='string'&&args.ticket.startsWith('kr-'))
-  const workflow=enhanced?base+'/workflows/enhanced.yml':legacy
+  const uhd=name==='preview_4k60'||(name==='render_status'&&typeof args.ticket==='string'&&args.ticket.startsWith('uhd-'))
+  const workflow=uhd?base+'/workflows/4k60.yml':enhanced?base+'/workflows/enhanced.yml':legacy
   if(name==='render_status'){
-    if(typeof args.ticket!=='string'||!/^(kr-)?[0-9a-f]{16}$/.test(args.ticket))throw Error('Invalid ticket')
+    if(typeof args.ticket!=='string'||!/^(kr-|uhd-)?[0-9a-f]{16}$/.test(args.ticket))throw Error('Invalid ticket')
     const runs=await gh(workflow+'/runs?per_page=50')
     const r=runs.workflow_runs.find(x=>x.display_title==='Kuya Rod '+args.ticket)
     if(!r)return {status:'not visible in last 50 runs'}
@@ -52,7 +54,7 @@ async function call(env,name,args){
     return result
   }
   const inputs={}
-  if(enhanced){
+  if(enhanced||uhd){
     if(Object.keys(args).length)throw Error('Enhanced opening takes no inputs')
   }else{
     const {style=styles[0],...rest}=args
@@ -68,7 +70,7 @@ async function call(env,name,args){
   const runs=await gh(workflow+'/runs?per_page=10')
   if(runs.workflow_runs.some(x=>x.status!=='completed'||Date.now()-Date.parse(x.created_at)<60000))
     throw Error('Busy or cooling down. Check existing runs.')
-  const ticket=(enhanced?"kr-":"")+crypto.randomUUID().replaceAll('-','').slice(0,16)
+  const ticket=(uhd?"uhd-":enhanced?"kr-":"")+crypto.randomUUID().replaceAll('-','').slice(0,16)
   await gh(workflow+'/dispatches',{ref:'main',inputs:{ticket,...inputs}})
   return {status:'submitted',ticket}
 }

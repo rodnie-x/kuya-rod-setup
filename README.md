@@ -1,5 +1,8 @@
 # Kuya Rod · Barangay San Isidro
 
+**[Try 4K at 60 fps](https://github.com/rodnie-x/kuya-rod-setup/actions/workflows/4k60.yml)** · Run workflow on main, leave ticket blank, then download Kuya-Rod-4K60-6s from Artifacts within one day. Public sample only. For a private local test run `bash setup.sh 4k60`. Six seconds, 360 scene samples, vertical 2160 × 3840, H.264 and AAC. The 720p default is unchanged. The 4K file is larger and some phones may struggle with playback.
+
+
 ## Enhanced opening · start here
 
 **[Copy the setup prompt for any AI chat](SETUP-PROMPT.md)** · [Run the 720p preview on GitHub](https://github.com/rodnie-x/kuya-rod-setup/actions/workflows/enhanced.yml)

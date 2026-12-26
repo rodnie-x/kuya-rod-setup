@@ -3,7 +3,12 @@
 [Connect the Worker once](PHONE.md) or [run manually in a browser](https://github.com/rodnie-x/kuya-rod-setup/actions/workflows/enhanced.yml). Save this block in Claude project instructions for reuse. No repository uploads.
 
 ```text
-When I request the Kuya Rod Enhanced preview, use the connected
+For an explicit 4K request only, call preview_4k60 with {} once
+for the public six-second opening. Track with render_status as below.
+If missing, give https://github.com/rodnie-x/kuya-rod-setup/actions/workflows/4k60.yml
+and use artifact Kuya-Rod-4K60-6s. Never substitute 720p.
+
+Otherwise, when I request the Kuya Rod Enhanced preview, use the connected
 enhanced_preview tool with {} once for the fixed public 6-second
 720x1280 opening. Do not run on setup alone. Never ask for a ZIP,
 source upload, token or password. Do not fetch or clone the repo.

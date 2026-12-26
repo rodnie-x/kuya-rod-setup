@@ -79,3 +79,25 @@ test('enhanced opening dispatch and status stay separate from legacy',async t=>{
   await call('render_status',{ticket:'1234567890abcdef'})
   assert.match(requests.at(-1),/preview\.yml/)
 })
+
+test('4K dispatch and polling use the dedicated workflow',async t=>{
+  const urls=[]
+  let ticket
+  t.mock.method(globalThis,'fetch',async(url,opts)=>{
+    urls.push(url)
+    if(opts.method==='POST'){
+      const data=JSON.parse(opts.body)
+      ticket=data.inputs.ticket
+      assert.match(ticket,/^uhd-[0-9a-f]{16}$/)
+      assert.deepEqual(data,{ref:'main',inputs:{ticket}})
+      return new Response(null,{status:204})
+    }
+    return Response.json({workflow_runs:ticket?[{display_title:'Kuya Rod '+ticket,status:'queued'}]:[]})
+  })
+  assert.ok((await call('preview_4k60',{plan})).isError)
+  assert.equal(urls.length,0)
+  assert.equal(JSON.parse((await call('preview_4k60')).content[0].text).status,'submitted')
+  assert.equal(JSON.parse((await call('render_status',{ticket})).content[0].text).status,'queued')
+  assert.equal(urls.length,3)
+  for(const url of urls)assert.match(url,/workflows\/4k60\.yml/)
+})
