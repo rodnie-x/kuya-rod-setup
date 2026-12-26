@@ -1,7 +1,19 @@
 """Shared data-only boundary for the gateway and renderer."""
+from typing import Literal, get_args
+
+Style = Literal["sunlight_25d", "classic_3d"]
+STYLES = get_args(Style)
+DEFAULT = STYLES[0]
+
+def check_style(style):
+    if style not in STYLES:
+        raise ValueError("Unsupported style. Choose " + " or ".join(STYLES))
+    return style
+
 def validate(p):
-    if type(p)!=dict or set(p)!={'seconds','shots'}:
+    if type(p)!=dict or set(p)-{'style'}!={'seconds','shots'}:
         raise ValueError('Expected seconds and shots')
+    check_style(p.get('style', DEFAULT))
     d=p['seconds']
     if type(d)!=int or not (d==6 or 90<=d<=120):
         raise ValueError('Use 6 or 90–120 seconds')
