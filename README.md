@@ -1,4 +1,6 @@
 # Kuya Rod · Barangay San Isidro
+[Claude Desktop gateway and script prompts](GATEWAY.md) · Use only public material on GitHub Actions.
+
 
 ## Render with GitHub Actions
 

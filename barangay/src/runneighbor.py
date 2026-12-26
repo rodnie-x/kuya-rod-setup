@@ -132,8 +132,8 @@ def building(stage):
     m=Mesh()
     house(m,-.6,0,-2.4,stage)
     return m.pack()
-def animate(m,sec):
-    from irrigation import current;current(m,sec)
+def animate(m,sec,bridge=None):
+    from irrigation import current;current(m,sec if bridge is None else bridge)
     global sec_clock
     sec_clock=sec
     A,B,W,t=cue(sec)
@@ -192,7 +192,7 @@ def animate(m,sec):
             ball(p+V(0,0,.089),.066,96)
             m.uniforms.update(glint={'N':0,'B':-1,'R':1}[W]*.72*abs(sin(sec*13)),burst=(.12,.32,.06))
             mango(m,.94,-.35,False)
-            if sec>=107:
+            if sec>=107 and bridge is None:
                 for k in ('B' if sec<108.19 else 'RB'):perform(m,t,k,W,'nod' if A==118.5 else 'ask' if W=='R' else 'idle',t-sec+A,t-sec+B,sec)
             if sec>=111:t=111.9
         if A in (41,44):

@@ -1,6 +1,16 @@
-name: Kuya Rod six-second preview
+name: Kuya Rod preview
+run-name: Kuya Rod ${{ inputs.ticket || 'manual' }}
 on:
   workflow_dispatch:
+    inputs:
+      plan:
+        description: Public storyboard JSON only. Leave blank for original sample.
+        required: false
+        type: string
+      ticket:
+        description: Optional render reference
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -13,7 +23,7 @@ jobs:
   preview:
     if: github.ref == 'refs/heads/main' && github.event.repository.private == false
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 35
     env:
       LIBGL_ALWAYS_SOFTWARE: "1"
       EGL_PLATFORM: surfaceless
@@ -30,14 +40,27 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends patch ffmpeg libegl1 libegl-mesa0 libgl1-mesa-dri libgl1 libglib2.0-0t64
       - name: Render and decode the public sample
+        id: render
+        env:
+          STORY: ${{ inputs.plan }}
         run: |
-          bash setup.sh barangay
+          if [[ -n "$STORY" ]]; then
+            mkdir -p work
+            printf '%s' "$STORY" > work/request.json
+            python3 -m venv .venv
+            .venv/bin/python -m pip install -r requirements.txt
+            .venv/bin/python barangay/build.py --plan work/request.json
+          else
+            bash setup.sh barangay
+          fi
           cp work/san-isidro-*/preview.mp4 work/Kuya-Rod.mp4
+          seconds=$(ffprobe -v error -show_entries format=duration -of csv=p=0 work/Kuya-Rod.mp4)
+          echo "seconds=${seconds%.*}" >> "$GITHUB_OUTPUT"
           ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,nb_frames,duration work/Kuya-Rod.mp4
       - name: Save verified MP4 for one day
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
-          name: Kuya-Rod-6s
+          name: Kuya-Rod-${{ steps.render.outputs.seconds }}s
           path: work/Kuya-Rod.mp4
           if-no-files-found: error
           retention-days: 1

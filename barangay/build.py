@@ -14,8 +14,12 @@ ROOT=HERE.parent
 def build():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--full',action='store_true',help='render all 2105 frames instead of the opening six seconds')
+    ap.add_argument('--plan',type=Path)
     args=ap.parse_args()
-    frames=2105 if args.full else 120
+    if args.plan:
+        from src.plan import validate
+        plan=validate(json.loads(args.plan.read_text()))
+    frames=plan["seconds"]*20 if args.plan else 2105 if args.full else 120
     (ROOT/'work').mkdir(exist_ok=True)
     out=Path(tempfile.mkdtemp(prefix='san-isidro-',dir=ROOT/'work'))
     print(out,flush=True)
@@ -27,9 +31,13 @@ def build():
     shutil.copy(ROOT/'reference/kr.png','.')
     for source in (HERE/'src').iterdir():
         if source.is_file():shutil.copy(source,'.')
-    sp.run([sys.executable,'ambience.py'],check=True)
+    if args.plan:
+        Path('plan.json').write_text(json.dumps(plan))
+        sp.run([sys.executable,'stream_fx.py'],check=True)
+    else:
+        sp.run([sys.executable,'ambience.py'],check=True)
     mix='effects.wav'
-    with sp.Popen([sys.executable,'replay.py','0',str(frames)],stdout=sp.PIPE) as proc:
+    with sp.Popen([sys.executable,'bridge.py' if args.plan else 'replay.py','0',str(frames)],stdout=sp.PIPE) as proc:
         sp.run(['ffmpeg','-v','error','-xerror','-f','rawvideo','-pix_fmt','bgr24','-s','320x568','-r','20','-i','-',
                 '-i',mix,'-map','0:v','-map','1:a:0','-t',str(frames/20),'-c:v','libx264','-threads','3',
                 '-preset','veryfast','-crf','19','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k',
