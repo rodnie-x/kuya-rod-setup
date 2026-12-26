@@ -1,5 +1,6 @@
 # Kuya Rod public starter
 
+For Claude follow CLAUDE.md. Never request a ZIP or source re-upload. The commands below are for local rendering.
 Read README.md. Use anonymous access. Keep generated files under work/.
 For the current six-second opening run bash setup.sh enhanced. Read SETUP-PROMPT.md.
 Use the last printed MP4 and check framing.jpg. Never substitute the baseline.

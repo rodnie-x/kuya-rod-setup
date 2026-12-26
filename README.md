@@ -30,7 +30,7 @@ Already in a current checkout? Run only the last two commands. Keep the commit I
 
 The original patch targeted `0377847`. This command includes it for the current opening. Keep the 3D character highlights, 2.5D outlined scenery, tree impact, KR mark and single-line captions. The cyan guide appears only in the review sheet. Check the headband near 2 seconds and the tree landing. Only this opening is tuned. Other scenes need individual adaptation and approval.
 
-Free chat capabilities vary. A model without terminal access, Mesa, network access or enough runtime can guide the browser steps. The optional Claude gateway below runs the separate public demos.
+Free chat capabilities vary. A model without terminal access, Mesa, network access or enough runtime can guide the browser steps. For Claude, follow the [one-time Worker setup](PHONE.md). The updated Worker offers enhanced_preview. No source upload is needed. The local desktop gateway is for legacy demos.
 
 ## Legacy demos and optional integrations
 
@@ -61,16 +61,7 @@ workflow checks from your own. If you cannot dispatch, give me the direct
 workflow link and the manual steps. Never ask for a token or password.
 ```
 
-### Original low-resolution prompt
-
-```text
-Clone https://github.com/rodnie-x/kuya-rod-setup.git anonymously on Linux
-or fetch https://codeload.github.com/rodnie-x/kuya-rod-setup/zip/refs/heads/main
-and extract it. Read AGENTS.md and README.md. Run bash setup.sh barangay
-from the root. Verify and show the six-second MP4 privately. Use existing
-assets and local effects only. No login, paid services, pushes or uploads.
-Stop for review. If blocked, report the exact missing capability.
-```
+For local use only, run `bash setup.sh barangay` from an existing checkout.
 
 The command sets up the Python environment and renders the opening at
 320 × 568, 20 fps with local effects. No voice or music is included.
@@ -112,7 +103,7 @@ captions and KR mark. No GitHub login, voice service or subscription is needed.
 
 ```text
 Set up https://github.com/rodnie-x/kuya-rod-setup on Linux using
-anonymous HTTPS or an extracted ZIP. Read AGENTS.md and README.md.
+anonymous HTTPS. Never ask for source uploads. Read AGENTS.md and README.md.
 Check prerequisites, run bash setup.sh from the root, and verify the
 15-second silent MP4. Show it to me privately with its duration and
 resolution. Keep the sunlight look, original hands and soft captions.

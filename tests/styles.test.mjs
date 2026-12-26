@@ -52,3 +52,30 @@ test('plans preserve default and carry Classic',async ()=>{
     }
   }
 })
+
+test('enhanced opening dispatch and status stay separate from legacy',async t=>{
+  const requests=[]
+  let ticket
+  t.mock.method(globalThis,'fetch',async(url,opts)=>{
+    requests.push(url)
+    if(opts.method==='POST'){
+      const data=JSON.parse(opts.body)
+      ticket=data.inputs.ticket
+      assert.match(ticket,/^kr-[a-f0-9]{16}$/)
+      assert.deepEqual(data,{ref:'main',inputs:{ticket}})
+      return new Response(null,{status:204})
+    }
+    if(url.endsWith('/artifacts'))return Response.json({artifacts:[{id:7},{id:8,expired:true}]})
+    return Response.json({workflow_runs:ticket?[{display_title:'Kuya Rod '+ticket,id:42,html_url:'https://example.org/run',conclusion:'success'}]:[]})
+  })
+  assert.ok((await call('enhanced_preview',{plan})).isError)
+  assert.equal(requests.length,0)
+  const result=JSON.parse((await call('enhanced_preview')).content[0].text)
+  assert.equal(result.ticket,ticket)
+  const status=JSON.parse((await call('render_status',{ticket})).content[0].text)
+  assert.deepEqual(status.downloads,['https://example.org/run/artifacts/7'])
+  assert.equal(requests.length,4)
+  for(const url of requests.slice(0,3))assert.match(url,/enhanced\.yml/)
+  await call('render_status',{ticket:'1234567890abcdef'})
+  assert.match(requests.at(-1),/preview\.yml/)
+})

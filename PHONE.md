@@ -1,5 +1,5 @@
 # Kuya Rod on Claude Free
-For the enhanced 720p opening use the [browser steps](README.md#phone-or-pc-browser) and [AI prompt](SETUP-PROMPT.md). The optional connector below targets the separate bridge demo.
+For the enhanced 720p opening use the [browser steps](README.md#phone-or-pc-browser) and [AI prompt](SETUP-PROMPT.md). For repeat use, deploy the current cloudflare/worker.mjs once. If already connected, update your Worker code, keep its secrets and refresh the connector tools. A repository commit alone does not confirm deployment.
 
 
 Keep this setup on Workers Free and standard GitHub-hosted runners in the public starter. The Worker handles small JSON messages. GitHub renders. No paid API, storage binding, custom domain or card is required. Stop if asked to purchase anything.
@@ -11,6 +11,6 @@ Keep this setup on Workers Free and standard GitHub-hosted runners in the public
 5. In your phone browser open [Claude connectors](https://claude.ai/customize/connectors). Use desktop site mode if needed. Select Add → Add custom connector. Use the Worker HTTPS address ending in /mcp. Choose API key, set the header name to X-Bridge-Key and enter only BRIDGE_KEY. Authorization with Bearer also works. Connect, then enable Kuya Rod from the chat tools menu. Claude Free allows one custom connector.
 6. Paste this into Claude.
 
-> Use Kuya Rod bridge_test once. Check render_status with the returned ticket every 20 seconds. Return the run and downloadable artifact links. If tools are missing or pending, report that without resubmitting. Do not request credentials.
+> Run the public Kuya Rod opening using enhanced_preview once with {}. Never ask for source uploads or use bridge_test as a substitute. Check render_status with the returned ticket every 20 seconds. Return the run and downloadable artifact links. If tools are missing or pending, report that without resubmitting. Do not request credentials.
 
-GitHub requires sign-in to download the ZIP. Extract the MP4 within one day. Use only public-safe material. Never submit private scripts. The generic bridge test requires no story input. See [writing prompts](GATEWAY.md) for the public_render format. Revoke the GitHub token and remove the Worker when retiring this setup.
+GitHub requires sign-in to download the ZIP. Extract the MP4 within one day. Use only public-safe material. Never submit private scripts. This download contains the result. Never send it back to Claude. See [writing prompts](GATEWAY.md) for the public_render format. Revoke the GitHub token and remove the Worker when retiring this setup.

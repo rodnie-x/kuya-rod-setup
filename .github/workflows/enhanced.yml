@@ -1,6 +1,12 @@
 name: Kuya Rod Enhanced 720p
+run-name: Kuya Rod ${{ inputs.ticket || 'manual enhanced' }}
 on:
   workflow_dispatch:
+    inputs:
+      ticket:
+        description: Optional connector ticket. Leave blank for manual runs.
+        required: false
+        type: string
 
 permissions:
   contents: read

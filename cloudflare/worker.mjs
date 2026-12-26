@@ -1,6 +1,6 @@
 // Stateless Streamable HTTP MCP server. No private scripts, shell or arbitrary URLs.
 const base = 'https://api.github.com/repos/rodnie-x/kuya-rod-setup/actions'
-const workflow = base + '/workflows/preview.yml'
+const legacy = base + '/workflows/preview.yml'
 const demo = {"seconds":6,"shots":[[0,"R","wide","point","Bert, tingnan mo|’yung gulong."],[3,"B","pair","ask","Saan ba papunta|’yung tubig?"]]}
 const schema = (properties={}) => ({type:'object',properties,required:Object.keys(properties),additionalProperties:false})
 const styles = ['sunlight_25d','classic_3d']
@@ -10,9 +10,10 @@ const styledSchema = (properties={}) => {
   return spec
 }
 const tools = [
+  {name:'enhanced_preview',description:'Default Kuya Rod opening. Submit the fixed public 6s 720x1280 sample once on request. No source upload, private inputs or credentials. Track via render_status.',inputSchema:schema()},
   {name:'list_styles',description:'List bridge styles for both actors without rendering.',inputSchema:schema()},
   {name:'bridge_test',description:'Run one public six-second generic bridge demo, 320x568, 20 fps. No private inputs.',inputSchema:styledSchema()},
-  {name:'render_status',description:'Check the returned ticket. Poll every 20 seconds. Do not re-submit.',inputSchema:schema({ticket:{type:'string',pattern:'^[a-f0-9]{16}$'}})},
+  {name:'render_status',description:'Check the returned ticket. Poll every 20 seconds. Do not re-submit.',inputSchema:schema({ticket:{type:'string',pattern:'^(kr-)?[a-f0-9]{16}$'}})},
   {name:'public_render',description:'Only with explicit user approval for public release of the exact plan. No private scripts. 6 or 90–120 seconds. Each shot is [whole second starting at zero,R/B/N,wide/pair/rod/bert/wheel/lamp/feet/drive/coffee,ask/point/idle/shrug/search/fit/test/fix/light/aim/find/pour/offer/sip,caption]. Split short phrases with |.',inputSchema:styledSchema({approved_public:{type:'boolean'},plan:schema({seconds:{type:'integer'},shots:{type:'array',items:{type:'array'},maxItems:60}})})}
 ]
 function valid(p){
@@ -36,8 +37,10 @@ async function call(env,name,args){
   }
   if(name==='list_styles' && !Object.keys(args).length)
     return {default:styles[0],styles}
+  const enhanced=name==='enhanced_preview'||(name==='render_status'&&typeof args.ticket==='string'&&args.ticket.startsWith('kr-'))
+  const workflow=enhanced?base+'/workflows/enhanced.yml':legacy
   if(name==='render_status'){
-    if(typeof args.ticket!=='string'||!/^[0-9a-f]{16}$/.test(args.ticket))throw Error('Invalid ticket')
+    if(typeof args.ticket!=='string'||!/^(kr-)?[0-9a-f]{16}$/.test(args.ticket))throw Error('Invalid ticket')
     const runs=await gh(workflow+'/runs?per_page=50')
     const r=runs.workflow_runs.find(x=>x.display_title==='Kuya Rod '+args.ticket)
     if(!r)return {status:'not visible in last 50 runs'}
@@ -48,19 +51,25 @@ async function call(env,name,args){
     }
     return result
   }
-  const {style=styles[0],...rest}=args
-  if(!styles.includes(style))throw Error('Invalid style. Choose '+styles.join(' or '))
-  if(name==='public_render' && Object.hasOwn(args.plan??{},'style'))
-    throw Error('Invalid style placement. Pass style beside plan')
-  const source=name==='bridge_test'&&!Object.keys(rest).length?demo:
-    name==='public_render'&&args.approved_public===true&&valid(args.plan)?args.plan:null
-  if(!source)throw Error('Invalid or unapproved request')
-  const plan=style===styles[0]?source:{...source,style}
+  const inputs={}
+  if(enhanced){
+    if(Object.keys(args).length)throw Error('Enhanced opening takes no inputs')
+  }else{
+    const {style=styles[0],...rest}=args
+    if(!styles.includes(style))throw Error('Invalid style. Choose '+styles.join(' or '))
+    if(name==='public_render' && Object.hasOwn(args.plan??{},'style'))
+      throw Error('Invalid style placement. Pass style beside plan')
+    const source=name==='bridge_test'&&!Object.keys(rest).length?demo:
+      name==='public_render'&&args.approved_public===true&&valid(args.plan)?args.plan:null
+    if(!source)throw Error('Invalid or unapproved request')
+    const plan=style===styles[0]?source:{...source,style}
+    inputs.plan=JSON.stringify(plan)
+  }
   const runs=await gh(workflow+'/runs?per_page=10')
   if(runs.workflow_runs.some(x=>x.status!=='completed'||Date.now()-Date.parse(x.created_at)<60000))
     throw Error('Busy or cooling down. Check existing runs.')
-  const ticket=crypto.randomUUID().replaceAll('-','').slice(0,16)
-  await gh(workflow+'/dispatches',{ref:'main',inputs:{ticket,plan:JSON.stringify(plan)}})
+  const ticket=(enhanced?"kr-":"")+crypto.randomUUID().replaceAll('-','').slice(0,16)
+  await gh(workflow+'/dispatches',{ref:'main',inputs:{ticket,...inputs}})
   return {status:'submitted',ticket}
 }
 export default {
@@ -79,7 +88,7 @@ export default {
   if(msg.id==null)return new Response(null,{status:202})
   const {method,params={}}=msg
   const ok=result=>reply({result})
-  if(method==='initialize')return ok({protocolVersion:['2025-03-26','2025-06-18','2025-11-25'].includes(params.protocolVersion)?params.protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'kuya-rod',version:'1.0.0'}})
+  if(method==='initialize')return ok({protocolVersion:['2025-03-26','2025-06-18','2025-11-25'].includes(params.protocolVersion)?params.protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'kuya-rod',version:'1.1.0'}})
   if(method==='ping')return ok({})
   if(method==='tools/list')return ok({tools})
   if(method!=='tools/call')return reply({error:{code:-32601,message:'Unknown method'}})
