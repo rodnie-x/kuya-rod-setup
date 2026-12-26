@@ -10,7 +10,7 @@ const styledSchema = (properties={}) => {
   return spec
 }
 const tools = [
-  {name:'preview_4k60',description:'Only on explicit 4K request. Run one public 6s vertical 2160x3840 60 fps opening. No uploads or story inputs. Use render_status.',inputSchema:schema()},
+  {name:'preview_4k60',description:'Only on explicit 4K request. Run one public 6s vertical 2160x3840 opening. No uploads or story inputs. Optional fps of 60, 90 or 120. Use render_status.',inputSchema:{type:'object',properties:{fps:{type:'integer',enum:[60,90,120]}},additionalProperties:false}},
   {name:'enhanced_preview',description:'Default Kuya Rod opening. Submit the fixed public 6s 720x1280 sample once on request. No source upload, private inputs or credentials. Track via render_status.',inputSchema:schema()},
   {name:'list_styles',description:'List bridge styles for both actors without rendering.',inputSchema:schema()},
   {name:'bridge_test',description:'Run one public six-second generic bridge demo, 320x568, 20 fps. No private inputs.',inputSchema:styledSchema()},
@@ -55,7 +55,10 @@ async function call(env,name,args){
   }
   const inputs={}
   if(enhanced||uhd){
-    if(Object.keys(args).length)throw Error('Enhanced opening takes no inputs')
+    if(uhd && Object.hasOwn(args,'fps')){
+      if(Object.keys(args).length!==1 || ![60,90,120].includes(args.fps))throw Error('Invalid 4K settings')
+      inputs.fps=String(args.fps)
+    }else if(Object.keys(args).length)throw Error('Unexpected opening inputs')
   }else{
     const {style=styles[0],...rest}=args
     if(!styles.includes(style))throw Error('Invalid style. Choose '+styles.join(' or '))

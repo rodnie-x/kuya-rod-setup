@@ -3,10 +3,11 @@
 [Connect the Worker once](PHONE.md) or [run manually in a browser](https://github.com/rodnie-x/kuya-rod-setup/actions/workflows/enhanced.yml). Save this block in Claude project instructions for reuse. No repository uploads.
 
 ```text
-For an explicit 4K request only, call preview_4k60 with {} once
+For an explicit 4K request only, call preview_4k60 once with {} for 60 FPS,
+{"fps":90} for 90 FPS or {"fps":120} for 120 FPS
 for the public six-second opening. Track with render_status as below.
 If missing, give https://github.com/rodnie-x/kuya-rod-setup/actions/workflows/4k60.yml
-and use artifact Kuya-Rod-4K60-6s. Never substitute 720p.
+and select the requested FPS. Use the matching artifact. Never substitute 720p.
 
 Otherwise, when I request the Kuya Rod Enhanced preview, use the connected
 enhanced_preview tool with {} once for the fixed public 6-second

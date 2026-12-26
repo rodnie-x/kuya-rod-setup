@@ -1,8 +1,13 @@
-name: Kuya Rod 4K60 opening
-run-name: Kuya Rod ${{ inputs.ticket || 'manual 4K60' }}
+name: Kuya Rod 4K opening (60, 90, 120 FPS)
+run-name: Kuya Rod ${{ inputs.ticket || format('manual 4K {0} FPS', inputs.fps) }}
 on:
   workflow_dispatch:
     inputs:
+      fps:
+        description: Frames per second
+        type: choice
+        default: '60'
+        options: ['60', '90', '120']
       ticket:
         description: Optional connector ticket. Leave blank for manual runs.
         required: false
@@ -20,6 +25,8 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event.repository.private == false
     runs-on: ubuntu-24.04
     timeout-minutes: 120
+    env:
+      FPS: ${{ inputs.fps || '60' }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -32,12 +39,12 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends patch ffmpeg libegl1 libegl-mesa0 libgl1-mesa-dri libgl1 libglib2.0-0t64
       - name: Render and verify the public opening
-        run: bash setup.sh 4k60
+        run: bash setup.sh "4k$FPS"
       - uses: actions/upload-artifact@v6
         with:
-          name: Kuya-Rod-4K60-6s
+          name: Kuya-Rod-4K${{ env.FPS }}-6s
           path: |
-            work/uhd-*/Kuya-Rod-4K60.mp4
+            work/uhd-*/Kuya-Rod-4K${{ env.FPS }}.mp4
             work/uhd-*/framing.jpg
           if-no-files-found: error
           retention-days: 1

@@ -101,3 +101,21 @@ test('4K dispatch and polling use the dedicated workflow',async t=>{
   assert.equal(urls.length,3)
   for(const url of urls)assert.match(url,/workflows\/4k60\.yml/)
 })
+
+test('4K frame rate selection accepts only supported numeric values',async t=>{
+  const sent=[]
+  t.mock.method(globalThis,'fetch',async(url,opts)=>{
+    if(opts.method==='POST'){
+      sent.push(JSON.parse(opts.body).inputs.fps)
+      return new Response(null,{status:204})
+    }
+    return Response.json({workflow_runs:[]})
+  })
+  for(const fps of [0,24,119,121,'120',null]){
+    assert.ok((await call('preview_4k60',{fps})).isError)
+  }
+  for(const fps of [60,90,120]){
+    assert.equal(JSON.parse((await call('preview_4k60',{fps})).content[0].text).status,'submitted')
+  }
+  assert.deepEqual(sent,['60','90','120'])
+})
