@@ -3,10 +3,17 @@ const base = 'https://api.github.com/repos/rodnie-x/kuya-rod-setup/actions'
 const workflow = base + '/workflows/preview.yml'
 const demo = {"seconds":6,"shots":[[0,"R","wide","point","Bert, tingnan mo|’yung gulong."],[3,"B","pair","ask","Saan ba papunta|’yung tubig?"]]}
 const schema = (properties={}) => ({type:'object',properties,required:Object.keys(properties),additionalProperties:false})
+const styles = ['sunlight_25d','classic_3d']
+const styledSchema = (properties={}) => {
+  const spec=schema(properties)
+  spec.properties.style={type:'string',enum:styles,default:styles[0]}
+  return spec
+}
 const tools = [
-  {name:'bridge_test',description:'Run one public six-second generic bridge demo, 320x568, 20 fps. No private inputs.',inputSchema:schema()},
+  {name:'list_styles',description:'List bridge styles for both actors without rendering.',inputSchema:schema()},
+  {name:'bridge_test',description:'Run one public six-second generic bridge demo, 320x568, 20 fps. No private inputs.',inputSchema:styledSchema()},
   {name:'render_status',description:'Check the returned ticket. Poll every 20 seconds. Do not re-submit.',inputSchema:schema({ticket:{type:'string',pattern:'^[a-f0-9]{16}$'}})},
-  {name:'public_render',description:'Only with explicit user approval for public release of the exact plan. No private scripts. 6 or 90–120 seconds. Each shot is [whole second starting at zero,R/B/N,wide/pair/rod/bert/wheel/lamp/feet/drive/coffee,ask/point/idle/shrug/search/fit/test/fix/light/aim/find/pour/offer/sip,caption]. Split short phrases with |.',inputSchema:schema({approved_public:{type:'boolean'},plan:schema({seconds:{type:'integer'},shots:{type:'array',items:{type:'array'},maxItems:60}})})}
+  {name:'public_render',description:'Only with explicit user approval for public release of the exact plan. No private scripts. 6 or 90–120 seconds. Each shot is [whole second starting at zero,R/B/N,wide/pair/rod/bert/wheel/lamp/feet/drive/coffee,ask/point/idle/shrug/search/fit/test/fix/light/aim/find/pour/offer/sip,caption]. Split short phrases with |.',inputSchema:styledSchema({approved_public:{type:'boolean'},plan:schema({seconds:{type:'integer'},shots:{type:'array',items:{type:'array'},maxItems:60}})})}
 ]
 function valid(p){
   if(!p || Object.keys(p).sort().join()!=='seconds,shots'||!Number.isInteger(p.seconds)||!(p.seconds===6||p.seconds>=90&&p.seconds<=120))return false
@@ -27,6 +34,8 @@ async function call(env,name,args){
     if(!response.ok)throw Error('GitHub '+response.status)
     return data?null:response.json()
   }
+  if(name==='list_styles' && !Object.keys(args).length)
+    return {default:styles[0],styles}
   if(name==='render_status'){
     if(typeof args.ticket!=='string'||!/^[0-9a-f]{16}$/.test(args.ticket))throw Error('Invalid ticket')
     const runs=await gh(workflow+'/runs?per_page=50')
@@ -39,9 +48,14 @@ async function call(env,name,args){
     }
     return result
   }
-  const plan=name==='bridge_test'&&!Object.keys(args).length?demo:
+  const {style=styles[0],...rest}=args
+  if(!styles.includes(style))throw Error('Invalid style. Choose '+styles.join(' or '))
+  if(name==='public_render' && Object.hasOwn(args.plan??{},'style'))
+    throw Error('Invalid style placement. Pass style beside plan')
+  const source=name==='bridge_test'&&!Object.keys(rest).length?demo:
     name==='public_render'&&args.approved_public===true&&valid(args.plan)?args.plan:null
-  if(!plan)throw Error('Invalid or unapproved request')
+  if(!source)throw Error('Invalid or unapproved request')
+  const plan=style===styles[0]?source:{...source,style}
   const runs=await gh(workflow+'/runs?per_page=10')
   if(runs.workflow_runs.some(x=>x.status!=='completed'||Date.now()-Date.parse(x.created_at)<60000))
     throw Error('Busy or cooling down. Check existing runs.')
