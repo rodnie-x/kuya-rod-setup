@@ -1,5 +1,146 @@
 # Kuya Rod · Barangay San Isidro
 
+## Copy a setup prompt
+
+Choose a preset below. On mobile, expand its name and copy the code block into your AI chat. Each file also opens separately. **Lush V1 is the default.** The last three options render specific public samples.
+
+| Prompt file | Preview |
+|---|---|
+| [Lush V1](prompts/lush-v1.md) | Default · 3s silent greeting |
+| [Classic 3D](prompts/classic-3d.md) | Original rig · 6s |
+| [Sunlight 2.5D](prompts/sunlight-25d.md) | Illustrated finish · 6s |
+| [Enhanced](prompts/enhanced.md) | 720p · 6s |
+| [Cinematic](prompts/cinematic.md) | 1080p · 60 fps · 60s |
+| [Ultra HD](prompts/ultra-hd.md) | Vertical 4K · 60 fps · 6s |
+
+<details><summary>Lush V1 · Copy prompt</summary>
+
+```text
+Set up Kuya Rod with Lush V1.
+Use https://github.com/rodnie-x/kuya-rod-setup.git on main.
+Clone anonymously and read AGENTS.md and README.md.
+Run locally using public demo assets only. Keep all scripts, voice-overs,
+timings and outputs private in work/. Never publish, push, use paid tools
+or send material to a gateway or GitHub Actions.
+Read lush/README.md and run bash setup.sh for the Lush V1 demo.
+Check the silent 320 × 568, 20 fps greeting and its first, middle and last frames.
+For future scenes use layered foliage, grounded 3D acting, smooth camera
+tracking and clear spacing. Keep transcript-only subtitles in the lower
+safe area. When mixing local audio, keep music and effects under speech.
+Verify the MP4 with ffprobe and decode it fully with FFmpeg.
+Show me the private preview and wait for feedback. If you cannot run it,
+explain what is missing and give the local command. Never claim an untested result.
+```
+
+</details>
+
+<details><summary>Classic 3D · Copy prompt</summary>
+
+```text
+Set up Kuya Rod with Classic 3D.
+Use https://github.com/rodnie-x/kuya-rod-setup.git on main.
+Clone anonymously and read AGENTS.md and README.md.
+Run locally using public demo assets only. Keep all scripts, voice-overs,
+timings and outputs private in work/. Never publish, push, use paid tools
+or send material to a gateway or GitHub Actions.
+Read barangay/src/plan.py. Use the local bridge with style classic_3d.
+If the environment needs setup, run bash setup.sh once for dependencies.
+Copy barangay/bridge.json into a fresh folder under work/. Set the copy's
+top-level "style" to "classic_3d" and leave its public shots unchanged.
+Run .venv/bin/python barangay/build.py --plan PATH_TO_COPY from the repo
+root, replacing PATH_TO_COPY with that file's path. Use the resulting
+six-second 320 × 568, 20 fps bridge preview.
+Preserve the stock character rig and original hands. Review the poses,
+expressions and contact shadows in both shots.
+Verify the MP4 with ffprobe and decode it fully with FFmpeg.
+Show me the private preview and wait for feedback. If you cannot run it,
+explain what is missing and give the local command. Never claim an untested result.
+```
+
+</details>
+
+<details><summary>Sunlight 2.5D · Copy prompt</summary>
+
+```text
+Set up Kuya Rod with Sunlight 2.5D.
+Use https://github.com/rodnie-x/kuya-rod-setup.git on main.
+Clone anonymously and read AGENTS.md and README.md.
+Run locally using public demo assets only. Keep all scripts, voice-overs,
+timings and outputs private in work/. Never publish, push, use paid tools
+or send material to a gateway or GitHub Actions.
+Read barangay/src/plan.py. Use the local bridge with style sunlight_25d.
+If the environment needs setup, run bash setup.sh once for dependencies.
+Copy barangay/bridge.json into a fresh folder under work/. Set the copy's
+top-level "style" to "sunlight_25d" and leave its public shots unchanged.
+Run .venv/bin/python barangay/build.py --plan PATH_TO_COPY from the repo
+root, replacing PATH_TO_COPY with that file's path. Use the resulting
+six-second 320 × 568, 20 fps bridge preview.
+Check the illustrated textures, soft shading, outlines and background layers.
+Keep the established character designs and readable captions.
+Verify the MP4 with ffprobe and decode it fully with FFmpeg.
+Show me the private preview and wait for feedback. If you cannot run it,
+explain what is missing and give the local command. Never claim an untested result.
+```
+
+</details>
+
+<details><summary>Enhanced · Copy prompt</summary>
+
+```text
+Set up Kuya Rod with Enhanced.
+Use https://github.com/rodnie-x/kuya-rod-setup.git on main.
+Clone anonymously and read AGENTS.md and README.md.
+Run locally using public demo assets only. Keep all scripts, voice-overs,
+timings and outputs private in work/. Never publish, push, use paid tools
+or send material to a gateway or GitHub Actions.
+Read SETUP-PROMPT.md and run bash setup.sh enhanced locally.
+Use the final 720 × 1280 opening. Inspect framing.jpg for faces, the KR
+mark, caption margins, glossy lighting and object outlines.
+Verify the MP4 with ffprobe and decode it fully with FFmpeg.
+Show me the private preview and wait for feedback. If you cannot run it,
+explain what is missing and give the local command. Never claim an untested result.
+```
+
+</details>
+
+<details><summary>Cinematic · Copy prompt</summary>
+
+```text
+Set up Kuya Rod with Cinematic.
+Use https://github.com/rodnie-x/kuya-rod-setup.git on main.
+Clone anonymously and read AGENTS.md and README.md.
+Run locally using public demo assets only. Keep all scripts, voice-overs,
+timings and outputs private in work/. Never publish, push, use paid tools
+or send material to a gateway or GitHub Actions.
+Run bash setup.sh cinematic locally for the full public cinematic minute.
+Check 1080 × 1920, 60 fps and 3,600 frames. Review camera speed changes,
+motion blur, character silhouettes and subtitle legibility.
+Verify the MP4 with ffprobe and decode it fully with FFmpeg.
+Show me the private preview and wait for feedback. If you cannot run it,
+explain what is missing and give the local command. Never claim an untested result.
+```
+
+</details>
+
+<details><summary>Ultra HD · Copy prompt</summary>
+
+```text
+Set up Kuya Rod with Ultra HD.
+Use https://github.com/rodnie-x/kuya-rod-setup.git on main.
+Clone anonymously and read AGENTS.md and README.md.
+Run locally using public demo assets only. Keep all scripts, voice-overs,
+timings and outputs private in work/. Never publish, push, use paid tools
+or send material to a gateway or GitHub Actions.
+Run bash setup.sh 4k60 locally for the smooth six-second public opening.
+Check 2160 × 3840, 60 fps and 360 frames. Review motion detail, the KR
+mark and caption sharpness. Use the requested 60 fps version.
+Verify the MP4 with ffprobe and decode it fully with FFmpeg.
+Show me the private preview and wait for feedback. If you cannot run it,
+explain what is missing and give the local command. Never claim an untested result.
+```
+
+</details>
+
 ## Start here • Lush V1
 
 Clone this repository on its default branch and run `bash setup.sh`.
