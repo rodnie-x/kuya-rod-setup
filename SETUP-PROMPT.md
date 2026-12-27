@@ -1,3 +1,5 @@
+For the default Lush V1 setup use [the local prompt](lush/README.md). Below is the optional Enhanced workflow.
+
 # Kuya Rod Enhanced on Claude Free
 
 [Connect the Worker once](PHONE.md) or [run manually in a browser](https://github.com/rodnie-x/kuya-rod-setup/actions/workflows/enhanced.yml). Save this block in Claude project instructions for reuse. No repository uploads.

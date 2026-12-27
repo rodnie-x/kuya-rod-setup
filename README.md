@@ -1,12 +1,31 @@
 # Kuya Rod · Barangay San Isidro
 
+## Start here • Lush V1
+
+Clone this repository on its default branch and run `bash setup.sh`.
+Expect a silent 3-second 320 × 568, 20 fps greeting in work/lush-*/demo.mp4.
+[Copy the AI setup prompt and read the production guide](lush/README.md).
+Keep scripts, timing, audio and videos local under work/. Never send private work to Actions or the gateway.
+
+| Local preset | Run from the repository root |
+| --- | --- |
+| Lush V1 • default | `bash setup.sh` or `bash setup.sh lush` |
+| San Isidro baseline | `bash setup.sh barangay` |
+| Enhanced opening | `bash setup.sh enhanced` |
+| Cinematic minute | `bash setup.sh cinematic` |
+| Vertical 4K | `bash setup.sh 4k60`, `4k90` or `4k120` |
+| Sunlight ice demo | `bash setup.sh ice` |
+
+The separate [bridge](GATEWAY.md) retains sunlight_25d and classic_3d for public plans.
+Lush is local. The following public workflows are optional alternatives.
+
 **[Render the cinematic minute](https://github.com/rodnie-x/kuya-rod-setup/actions/workflows/cinematic.yml)** · Choose Run workflow on main. Download Kuya-Rod-Cinematic-60s within one day. Public demo only. For a private local render use `bash setup.sh cinematic`. The 1080 × 1920 preview uses 3,600 frames at 60 fps with camera speed ramps, directional motion blur, Filipino captions and local sound effects. The camera changes are isolated from the six-second presets.
 
 
 **[Try vertical 4K at 60, 90 or 120 fps](https://github.com/rodnie-x/kuya-rod-setup/actions/workflows/4k60.yml)** · Run workflow on main, select the frame rate, leave ticket blank, then download the matching artifact from Artifacts within one day. Public sample only. For a private local test run `bash setup.sh 4k120`, `bash setup.sh 4k90` or `bash setup.sh 4k60`. Six seconds, vertical 2160 × 3840, H.264 and AAC. 60 fps is the default smooth mode. It keeps 360 native frames and adds subtle directional motion blur with protected captions and logo. It cannot reproduce the temporal detail of true 120 fps. 90 fps is native. The 120 fps option renders at 60 fps, then uses bidirectional optical flow for 720 output frames. Captions and the KR logo are masked. Fast cuts and the last frame may be held. Check the tree impact for motion artifacts. The 720p default is unchanged. The 4K file is larger and some phones may struggle with playback.
 
 
-## Enhanced opening · start here
+## Enhanced opening
 
 **[Copy the setup prompt for any AI chat](SETUP-PROMPT.md)** · [Run the 720p preview on GitHub](https://github.com/rodnie-x/kuya-rod-setup/actions/workflows/enhanced.yml)
 
@@ -105,19 +124,19 @@ Render a silent 15-second animation on Linux with the sunlight look, stitched
 jacket, original hands, animated ice and bowl, rice valley, tracking camera,
 captions and KR mark. No GitHub login, voice service or subscription is needed.
 
-## Copy this prompt
+## Ice demo prompt
 
 ```text
 Set up https://github.com/rodnie-x/kuya-rod-setup on Linux using
 anonymous HTTPS. Never ask for source uploads. Read AGENTS.md and README.md.
-Check prerequisites, run bash setup.sh from the root, and verify the
+Check prerequisites, run bash setup.sh ice from the root, and verify the
 15-second silent MP4. Show it to me privately with its duration and
 resolution. Keep the sunlight look, original hands and soft captions.
 Use work/ for drafts. Never request GitHub credentials, use paid services,
 push, publish or upload. Wait for feedback before making a new episode.
 ```
 
-## Run locally
+## Local prerequisites and ice example
 
 Use Python 3.12 with venv, GNU patch, FFmpeg with libx264 and ffprobe,
 Mesa EGL and OpenGL 3.3. On Ubuntu these packages include python3-venv,
@@ -127,11 +146,11 @@ Allow access to PyPI for the first install.
 ```sh
 git clone https://github.com/rodnie-x/kuya-rod-setup.git
 cd kuya-rod-setup
-bash setup.sh
+bash setup.sh ice
 ```
 
 Or [download the ZIP](https://github.com/rodnie-x/kuya-rod-setup/archive/refs/heads/main.zip),
-extract it, and run `bash setup.sh` inside the extracted directory. Each run
+extract it, and run `bash setup.sh ice` inside the extracted directory. Each run
 prints a new verified `work/farm-…/preview.mp4` path. The sample has 300 frames
 at 540×960 and 20 fps. Silence is intentional. Mouth shapes follow written cues.
 To use your own matching 15-second recording, place it locally at `work/voice.mp3` before rendering. For subsequent renders run `.venv/bin/python presets/sunlight/render.py`.

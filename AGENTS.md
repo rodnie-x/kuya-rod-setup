@@ -1,8 +1,9 @@
 # Kuya Rod public starter
 
+Default to Lush V1 for new episodes and local previews. Read lush/README.md and run bash setup.sh. Keep all private material local under work/.
 For Claude follow CLAUDE.md. Never request a ZIP or source re-upload. The commands below are for local rendering.
 Read README.md. Use anonymous access. Keep generated files under work/.
-For the current six-second opening run bash setup.sh enhanced. Read SETUP-PROMPT.md.
+For the explicit enhanced six-second opening run bash setup.sh enhanced. Read SETUP-PROMPT.md.
 Use the last printed MP4 and check framing.jpg. Never substitute the baseline.
 For the legacy opening run bash setup.sh barangay. This six-second
 sample has procedural effects and original demo captions. For the separate
