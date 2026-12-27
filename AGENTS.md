@@ -1,3 +1,5 @@
+For explicit **Lush V1** requests follow [lush/README.md](lush/README.md) for the local preset and framing guide.
+
 # Kuya Rod public starter
 
 For Claude follow CLAUDE.md. Never request a ZIP or source re-upload. The commands below are for local rendering.

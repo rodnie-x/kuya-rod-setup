@@ -1,3 +1,5 @@
+For explicit **Lush V1** requests follow [lush/README.md](lush/README.md) for the local preset and framing guide.
+
 # Kuya Rod · Barangay San Isidro
 
 **[Render the cinematic minute](https://github.com/rodnie-x/kuya-rod-setup/actions/workflows/cinematic.yml)** · Choose Run workflow on main. Download Kuya-Rod-Cinematic-60s within one day. Public demo only. For a private local render use `bash setup.sh cinematic`. The 1080 × 1920 preview uses 3,600 frames at 60 fps with camera speed ramps, directional motion blur, Filipino captions and local sound effects. The camera changes are isolated from the six-second presets.
