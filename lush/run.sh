@@ -7,7 +7,7 @@ export LIBGL_ALWAYS_SOFTWARE=1 EGL_PLATFORM=surfaceless LP_NUM_THREADS=3 OPENBLA
 mkdir -p work
 out=$(mktemp -d "$root/work/lush-XXXXXXXX")
 cp -r engine "$out/"
-cp barangay/src/{cleared.py,mango.py,safe_captions.py,creek.glsl} presets/farm/valley.png reference/kr.png lush/{demo,greenery}.py "$out/"
+cp barangay/src/{cleared.py,mango.py,safe_captions.py,creek.glsl} presets/farm/valley.png reference/kr.png lush/{demo,greenery,flow}.py "$out/"
 cd "$out"
 patch -s --batch --fuzz=0 -p1 < "$root/barangay/engine.patch"
 patch -s --batch --fuzz=0 -p1 < "$root/lush/look.patch"

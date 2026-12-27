@@ -41,9 +41,10 @@ def act(m,t):
          hands=[V(-.58,.69,.18),hand],feet=[(V(d*.18,.003,0),0) for d in (-1,1)],
          expression='blink' if 1.85<t<1.96 else 'smile')
 
-def camera(t):
-    r=(5.2-.45*ease(t,0,3))*.5/tan(radians(17))
-    return np.r_[V(0,1.14,r),V(0,0,-1),r,34,0]
+from flow import track, stamp
+camera = track([(0, 0, .72, 0, 6.65, -5, 3),
+                (1.5, 0, .72, 0, 6.32, 0, 3),
+                (3, 0, .72, 0, 6.18, 4, 3)])
 
 shot=Shot('garden',0,[(u,(0,1.4,5),(0,1.4,0),34) for u in range(4)])
 shot.shadow=((0,1,0),13)
@@ -55,8 +56,5 @@ renderer.w,renderer.h=320,568
 p=subtitle('Kumusta, kapitbahay!')
 for i in range(60):
     frame=grade(renderer.draw(i,still=True))
-    for x,y,img,opacity in [(160-p.shape[1]//2,435-p.shape[0]//2,p,1),(247,129,logo,.69)]:
-        q=frame[y:y+img.shape[0],x:x+img.shape[1]]
-        a=img[:,:,3:]*opacity/255
-        q[:]=q*(1-a)+img[:,:,:3]*a
+    stamp(frame, p, logo)
     cv.imwrite(f'{i:03}.png',frame)

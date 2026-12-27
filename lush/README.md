@@ -38,3 +38,39 @@ environment and acting curves. This is a coded example, not a script parser.
   Check in motion for sliding feet, intersections and disappearing limbs.
   Decode the complete output and verify duration against local audio.
   Pose and camera curves are authored manually. There is no collision solver.
+
+## Continuous film and local sound
+
+Use the following defaults for every new episode. Keep the user's words and
+timing intact. Render privately under work/ at 320 × 568 and 20 fps first.
+
+- Use flow.track with overlapping action beats and a single camera curve per
+  location. Start moving toward the next speaker as the listener reacts.
+  Walk between nearby sets. For distant places match screen direction across
+  a doorway, a motivated detail or a foreground object. Keep the cast in
+  distinct positions, including listeners. Pass projected face rectangles
+  (left, top, right, bottom) to flow.check_spacing and review flagged pairs.
+  Stage intentional contact separately. This check needs supplied boxes.
+- Use flow.stamp after camera moves. One transcript phrase at a time, warm
+  white with dark outline. No extra labels, yellow warnings or upper captions.
+  Stay within x 55–258 and y 373–400. Keep shoes above the caption lane.
+  The KR mark begins at (232, 66). Check actual social app overlays on a phone.
+- Build an original, quiet instrumental bed to the emotional beats. Try
+  restrained plucks for curiosity, bowed lows for urgency and sparse felt
+  piano for reflective moments. Leave space for pauses. Place local effects
+  on visible contacts, use subtle movement sounds and maintain room tone.
+  Pre-balance the effects and score before mixing. Keep music roughly
+  18–21 dB below speech on average. Check whispers separately.
+- Prepare aligned 48 kHz PCM16 WAV files, mono or stereo, with the exact
+  same sample count. Use local files only. From the repository root run
+
+```bash
+.venv/bin/python lush/mix.py work/voice.wav work/music.wav work/effects.wav work/mixed.wav
+ffmpeg -n -i work/picture.mp4 -i work/mixed.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -movflags +faststart work/review.mp4
+ffmpeg -v error -xerror -i work/review.mp4 -f null -
+ffprobe -v error -show_entries stream=duration,width,height,avg_frame_rate,nb_frames work/review.mp4
+```
+
+The mixer lowers music and effects under speech. Verify levels by ear and
+check for clipping and sync through the end. It supplies no recordings or
+automatic scene planning. Never upload private stems, scripts or results.
