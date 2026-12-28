@@ -1,0 +1,9 @@
+{
+ "units":"metres",
+ "standing_height":{"Kuya Rod":1.70,"Dante":1.75,"Lia":1.18,"Susan":1.60,"Boyet":1.72,"Bert":1.67,"other_adult":1.68},
+ "Bantay":{"shoulder":0.50,"crown":0.69,"rig_shoulder":0.77},
+ "yard":{"gate_top":1.75,"gate_gap":0.035,"clear_width":1.50,"post_height":1.90,"post_width":0.24,"fence_height":1.55,"gate_z":-1.60,"tile_side":0.35},
+ "street":{"lane_width":5.0,"pole":8.0,"min_wire":5.8,"palm_range":[5,9]},
+ "house":{"door_width":0.90,"door_height":2.10,"storey_range":[2.70,3.30],"sill":0.90,"window_height":1.20,"ceiling":2.70},
+ "room":{"platform_bed_width":1.20,"platform_bed_length":2.00,"underbed_clearance":0.40,"mattress_top":0.64,"seat":0.44,"table":0.75,"fan_height":1.12,"fan_diameter":0.42,"speaker_width":0.18,"bowl_diameter":0.22,"bowl_height":0.075,"bottle_height":0.105,"blanket_width":0.85,"leash_length":1.50}
+}

@@ -2,6 +2,8 @@
 
 For story requests, follow [the writing guide](SCRIPTWRITING.md) first. Check the draft and wait for approval before voice or video work.
 
+For new animation, follow [the scene scale guide](SCALE.md) and use [shared dimensions in metres](scale.json). Run `node scale-check.js` to check the reference values. Verify actual character and prop sizes, floor contact and camera framing separately. Preserve existing designs and published episodes.
+
 
 Default to Lush V1 for new episodes and local previews. Read lush/README.md and run bash setup.sh. Keep all private material local under work/.
 For Claude follow CLAUDE.md. Never request a ZIP or source re-upload. The commands below are for local rendering.

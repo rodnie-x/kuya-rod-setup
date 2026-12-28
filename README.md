@@ -2,6 +2,8 @@
 
 For story requests, follow [the writing guide](SCRIPTWRITING.md) first. Check the draft and wait for approval before voice or video work.
 
+For new animation, follow [the scene scale guide](SCALE.md) and use [shared dimensions in metres](scale.json). Run `node scale-check.js` to check the reference values. Verify actual character and prop sizes, floor contact and camera framing separately. Preserve existing designs and published episodes.
+
 
 ## Copy a setup prompt
 
