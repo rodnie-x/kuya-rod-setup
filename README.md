@@ -1,5 +1,8 @@
 # Kuya Rod · Barangay San Isidro
 
+For story requests, follow [the writing guide](SCRIPTWRITING.md) first. Check the draft and wait for approval before voice or video work.
+
+
 ## Copy a setup prompt
 
 Choose a preset below. On mobile, expand its name and copy the code block into your AI chat. Each file also opens separately. **Lush V1 is the default.** The last three options render specific public samples.
@@ -19,6 +22,8 @@ Choose a preset below. On mobile, expand its name and copy the code block into y
 Set up Kuya Rod with Lush V1.
 Use https://github.com/rodnie-x/kuya-rod-setup.git on main.
 Clone anonymously and read AGENTS.md and README.md.
+For a new story, follow SCRIPTWRITING.md first. Self-check and show the
+script for approval before generating audio or video.
 Run locally using public demo assets only. Keep all scripts, voice-overs,
 timings and outputs private in work/. Never publish, push, use paid tools
 or send material to a gateway or GitHub Actions.
@@ -40,6 +45,8 @@ explain what is missing and give the local command. Never claim an untested resu
 Set up Kuya Rod with Classic 3D.
 Use https://github.com/rodnie-x/kuya-rod-setup.git on main.
 Clone anonymously and read AGENTS.md and README.md.
+For a new story, follow SCRIPTWRITING.md first. Self-check and show the
+script for approval before generating audio or video.
 Run locally using public demo assets only. Keep all scripts, voice-overs,
 timings and outputs private in work/. Never publish, push, use paid tools
 or send material to a gateway or GitHub Actions.
@@ -65,6 +72,8 @@ explain what is missing and give the local command. Never claim an untested resu
 Set up Kuya Rod with Sunlight 2.5D.
 Use https://github.com/rodnie-x/kuya-rod-setup.git on main.
 Clone anonymously and read AGENTS.md and README.md.
+For a new story, follow SCRIPTWRITING.md first. Self-check and show the
+script for approval before generating audio or video.
 Run locally using public demo assets only. Keep all scripts, voice-overs,
 timings and outputs private in work/. Never publish, push, use paid tools
 or send material to a gateway or GitHub Actions.
@@ -90,6 +99,8 @@ explain what is missing and give the local command. Never claim an untested resu
 Set up Kuya Rod with Enhanced.
 Use https://github.com/rodnie-x/kuya-rod-setup.git on main.
 Clone anonymously and read AGENTS.md and README.md.
+For a new story, follow SCRIPTWRITING.md first. Self-check and show the
+script for approval before generating audio or video.
 Run locally using public demo assets only. Keep all scripts, voice-overs,
 timings and outputs private in work/. Never publish, push, use paid tools
 or send material to a gateway or GitHub Actions.
@@ -109,6 +120,8 @@ explain what is missing and give the local command. Never claim an untested resu
 Set up Kuya Rod with Cinematic.
 Use https://github.com/rodnie-x/kuya-rod-setup.git on main.
 Clone anonymously and read AGENTS.md and README.md.
+For a new story, follow SCRIPTWRITING.md first. Self-check and show the
+script for approval before generating audio or video.
 Run locally using public demo assets only. Keep all scripts, voice-overs,
 timings and outputs private in work/. Never publish, push, use paid tools
 or send material to a gateway or GitHub Actions.
@@ -128,6 +141,8 @@ explain what is missing and give the local command. Never claim an untested resu
 Set up Kuya Rod with Ultra HD.
 Use https://github.com/rodnie-x/kuya-rod-setup.git on main.
 Clone anonymously and read AGENTS.md and README.md.
+For a new story, follow SCRIPTWRITING.md first. Self-check and show the
+script for approval before generating audio or video.
 Run locally using public demo assets only. Keep all scripts, voice-overs,
 timings and outputs private in work/. Never publish, push, use paid tools
 or send material to a gateway or GitHub Actions.

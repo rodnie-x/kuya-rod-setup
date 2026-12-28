@@ -6,6 +6,8 @@ Illustrated finish · 6s
 Set up Kuya Rod with Sunlight 2.5D.
 Use https://github.com/rodnie-x/kuya-rod-setup.git on main.
 Clone anonymously and read AGENTS.md and README.md.
+For a new story, follow SCRIPTWRITING.md first. Self-check and show the
+script for approval before generating audio or video.
 Run locally using public demo assets only. Keep all scripts, voice-overs,
 timings and outputs private in work/. Never publish, push, use paid tools
 or send material to a gateway or GitHub Actions.

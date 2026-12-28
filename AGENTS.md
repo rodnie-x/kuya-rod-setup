@@ -1,5 +1,8 @@
 # Kuya Rod public starter
 
+For story requests, follow [the writing guide](SCRIPTWRITING.md) first. Check the draft and wait for approval before voice or video work.
+
+
 Default to Lush V1 for new episodes and local previews. Read lush/README.md and run bash setup.sh. Keep all private material local under work/.
 For Claude follow CLAUDE.md. Never request a ZIP or source re-upload. The commands below are for local rendering.
 Read README.md. Use anonymous access. Keep generated files under work/.

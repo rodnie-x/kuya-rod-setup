@@ -1,8 +1,11 @@
 # Lush V1 • local performance and framing preset
 
+For story requests, follow [the writing guide](../SCRIPTWRITING.md) first. Check the draft and wait for approval before voice or video work.
+
+
 ## Paste into a coding assistant
 
-Clone https://github.com/rodnie-x/kuya-rod-setup.git on main. Read lush/README.md first. Use Lush V1 locally. Run the silent demo, check the frames and use its rig, grade, foliage and framing as the starting point for requested scenes. Keep my writing, audio, previews and timing files local under work/. Never send them to a public workflow or gateway. If local execution is unavailable, give me a shot plan and say what could not run.
+Clone https://github.com/rodnie-x/kuya-rod-setup.git on main. Read lush/README.md first. For new stories follow SCRIPTWRITING.md, check the draft and wait for script approval before production. Use Lush V1 locally. Run the silent demo, check the frames and use its rig, grade, foliage and framing as the starting point for requested scenes. Keep my writing, audio, previews and timing files local under work/. Never send them to a public workflow or gateway. If local execution is unavailable, give me a shot plan and say what could not run.
 
 ## Run locally
 
