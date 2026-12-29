@@ -5,6 +5,13 @@ For story requests, follow [the writing guide](SCRIPTWRITING.md) first. Check th
 For new animation, follow [the scene scale guide](SCALE.md) and use [shared dimensions in metres](scale.json). Run `node scale-check.js` to check the reference values. Verify actual character and prop sizes, floor contact and camera framing separately. Preserve existing designs and published episodes.
 
 
+## Cast V11 · default for new episodes
+
+![Cast V11 in the renderer](original-3d/lineup.png)
+
+Kuya Rod, Mang Bert, Lia, Nico, Aling Tess, Tito Ben and the original 3D Bantay.
+[Approved silent turnaround](reference/Kuya-Rod-Cast-v11.mp4) · [Actor IDs and usage](original-3d/README.md)
+
 ## Copy a setup prompt
 
 Choose a preset below. On mobile, expand its name and copy the code block into your AI chat. Each file also opens separately. **Original 3D is the default.** The last three options render specific public samples.
@@ -23,7 +30,7 @@ Choose a preset below. On mobile, expand its name and copy the code block into y
 
 ```text
 Clone https://github.com/rodnie-x/kuya-rod-setup.git on main anonymously.
-Read AGENTS.md, README.md and original-3d/README.md. Use Original 3D.
+Read AGENTS.md, README.md and original-3d/README.md. Use Original 3D with Cast V11 from cast.js. Keep the original 3D Bantay.
 Run bash setup.sh locally and show me the six-second silent MP4.
 Check the walk, fur, paws, Camera B framing and fixed KR mark. Report any
 missing capabilities. Never substitute a legacy preset. Keep all scripts,

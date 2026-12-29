@@ -23,7 +23,7 @@ with sync_playwright() as pw:
     errors = []
     page.on('pageerror',lambda error: errors.append(str(error)))
     page.evaluate('x=>window.DIM=x',json.loads((root/'scale.json').read_text()))
-    for name in 'three.min runtime dog gait common pose human portraits scene'.split():
+    for name in 'three.min runtime dog gait common pose human portraits cast scene'.split():
         page.add_script_tag(path=str(src/(name+'.js')))
         if errors:
             raise RuntimeError(errors)

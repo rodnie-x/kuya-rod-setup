@@ -53,13 +53,13 @@ function gaitBody(id,i,x,z,h,sit){
  if(!g)return null
  const feet=[0,1].map(j=>{
   let d=j*2-1
-  let f=plant(g,j,p=>V(p.x+d*.065*h,0,p.z+d*.031*h*p.lane*(1-p.sit)+(id==="L"?.106:.18)*h*p.sit))
+  let f=plant(g,j,p=>V(p.x+d*.045*h,0,p.z+d*.031*h*p.lane*(1-p.sit)+(id==="L"?.21:.31)*h*p.sit))
   f.x-=x;f.z-=z
   // Separate the two foot lanes in depth for a side view.
 
-  f.y=h*(.023+(j===g.swing?.055*sin(PI*g.v)*g.amp:0))
+  f.y=h*(.014+(j===g.swing?.055*sin(PI*g.v)*g.amp:0))
   return f
  })
- let maxY=Math.min(...feet.map((p,j)=>p.y+sqrt(Math.max(0,(h*.2058)**2-(p.x-(2*j-1)*.057*h)**2-p.z**2))-.014*h))
+ let maxY=Math.min(...feet.map((p,j)=>p.y+sqrt(Math.max(0,(h*.3798)**2-(p.x-(2*j-1)*.045*h)**2-p.z**2))-.014*h))
  return {feet,maxY,g}
 }

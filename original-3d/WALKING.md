@@ -16,12 +16,12 @@ the shot's camera path, prop contacts and the authorized recording.
 Use classic scripts in this order, once per scene. Use the studio's existing
 world helpers in place of runtime.js for a furnished scene.
 
-1. three.min.js, runtime.js, dog.js, gait.js, common.js, pose.js, human.js
-2. Your own actor textures, shot function and camera keys in a private work folder.
+1. three.min.js, runtime.js, dog.js, gait.js, common.js, pose.js, human.js, portraits.js, cast.js
+2. Use actor(id) from cast.js for V11. Supply a shot function and camera keys in a private work folder.
 3. Call plan before drawing output. The first pass samples the routes, so the
    shot must be deterministic and free of recording or playback side effects.
 
-The following example assumes a studio portrait atlas with transparent 320 × 568
+For custom guests only, the following lower-level example assumes a studio portrait atlas with transparent 320 × 568
 frames. The numeric top and hem are the portrait crown and garment hem in pixels.
 The same rig works for a guest with a supplied height, portrait bounds and map.
 Use unique IDs. B is reserved for Bantay, and L has Lia's kneeling offset.

@@ -1,6 +1,6 @@
 {
  "units":"metres",
- "standing_height":{"Kuya Rod":1.70,"Dante":1.75,"Lia":1.18,"Susan":1.60,"Boyet":1.72,"Bert":1.67,"other_adult":1.68},
+ "standing_height":{"Kuya Rod":1.70,"Dante":1.75,"Lia":1.18,"Susan":1.60,"Boyet":1.72,"Bert":1.67,"Mang Bert":1.67,"Nico":1.68,"Aling Tess":1.60,"Tito Ben":1.68,"other_adult":1.68},
  "Bantay":{"shoulder":0.50,"crown":0.69,"rig_shoulder":0.77},
  "yard":{"gate_top":1.75,"gate_gap":0.035,"clear_width":1.50,"post_height":1.90,"post_width":0.24,"fence_height":1.55,"gate_z":-1.60,"tile_side":0.35},
  "street":{"lane_width":5.0,"pole":8.0,"min_wire":5.8,"palm_range":[5,9]},

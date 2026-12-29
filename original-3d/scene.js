@@ -51,15 +51,7 @@ const wings=[-1,1].map(d=>{
  ball(w,0xffc52c,d*.04,-.064,0,.039,.036,.008)
  return w
 })
-const maps={},loader=new T.TextureLoader()
-function actor(id,name,top,hem){
- return walkingActor(id,DIM.standing_height[name],top,hem,(t,g,speaks)=>{
-   const blink=t%3.26>3.12
-   const lip=speaks?(sin(26*t)>0?4:2):0
-   return {map:maps[id+(blink?'blink0':'smile'+lip)],lip}
- })
-}
-const kuya=actor('R','Kuya Rod',65,420)
+const kuya=actor('R')
 const cameraB=[[0,0,.84,-.9,3.18,4,3],[2.85,0,.84,.7,2.97,0,3],[4.2,.24,.57,1,1.70,-6,5],[5.98,.24,.35,1.1,1.39,-8,3]]
 function shot(t){
  now=t
@@ -70,11 +62,7 @@ function shot(t){
  wings.forEach((w,i)=>w.rotation.y=(i?1:-1)*(.67+.62*sin(29*t)))
  lens(cameraB)
 }
-window.ready=Promise.all(Object.entries(portraits).map(async ([id,url])=>{
- const tex=await loader.loadAsync(url)
- tex.colorSpace=T.SRGBColorSpace
- maps[id]=tex
-})).then(()=>{plan(0,120,shot,20);return true})
+window.ready=castReady.then(()=>{plan(0,120,shot,20);return true})
 window.frameAt=i=>{
  shot(i/20)
  renderer.render(scene,camera)
