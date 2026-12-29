@@ -1,6 +1,6 @@
 # Lush V1
 
-Default · 3s silent greeting
+Legacy · 3s silent greeting
 
 ```text
 Set up Kuya Rod with Lush V1.
@@ -11,7 +11,7 @@ script for approval before generating audio or video.
 Run locally using public demo assets only. Keep all scripts, voice-overs,
 timings and outputs private in work/. Never publish, push, use paid tools
 or send material to a gateway or GitHub Actions.
-Read lush/README.md and run bash setup.sh for the Lush V1 demo.
+Read lush/README.md and run bash setup.sh lush for the Lush V1 demo.
 Check the silent 320 × 568, 20 fps greeting and its first, middle and last frames.
 For future scenes use layered foliage, grounded 3D acting, smooth camera
 tracking and clear spacing. Keep transcript-only subtitles in the lower

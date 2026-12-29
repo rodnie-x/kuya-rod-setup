@@ -7,16 +7,29 @@ For new animation, follow [the scene scale guide](SCALE.md) and use [shared dime
 
 ## Copy a setup prompt
 
-Choose a preset below. On mobile, expand its name and copy the code block into your AI chat. Each file also opens separately. **Lush V1 is the default.** The last three options render specific public samples.
+Choose a preset below. On mobile, expand its name and copy the code block into your AI chat. Each file also opens separately. **Original 3D is the default.** The last three options render specific public samples.
 
 | Prompt file | Preview |
 |---|---|
-| [Lush V1](prompts/lush-v1.md) | Default · 3s silent greeting |
+| [Original 3D](prompts/original-3d.md) | Default · 6s garden walk |
+| [Lush V1](prompts/lush-v1.md) | Legacy · 3s silent greeting |
 | [Classic 3D](prompts/classic-3d.md) | Original rig · 6s |
 | [Sunlight 2.5D](prompts/sunlight-25d.md) | Illustrated finish · 6s |
 | [Enhanced](prompts/enhanced.md) | 720p · 6s |
 | [Cinematic](prompts/cinematic.md) | 1080p · 60 fps · 60s |
 | [Ultra HD](prompts/ultra-hd.md) | Vertical 4K · 60 fps · 6s |
+
+## Original 3D · Copy prompt
+
+```text
+Clone https://github.com/rodnie-x/kuya-rod-setup.git on main anonymously.
+Read AGENTS.md, README.md and original-3d/README.md. Use Original 3D.
+Run bash setup.sh locally and show me the six-second silent MP4.
+Check the walk, fur, paws, Camera B framing and fixed KR mark. Report any
+missing capabilities. Never substitute a legacy preset. Keep all scripts,
+recordings, timings and output private under work/. No publishing or paid APIs.
+For a new story follow SCRIPTWRITING.md and wait for script approval first.
+```
 
 <details><summary>Lush V1 · Copy prompt</summary>
 
@@ -29,7 +42,7 @@ script for approval before generating audio or video.
 Run locally using public demo assets only. Keep all scripts, voice-overs,
 timings and outputs private in work/. Never publish, push, use paid tools
 or send material to a gateway or GitHub Actions.
-Read lush/README.md and run bash setup.sh for the Lush V1 demo.
+Read lush/README.md and run bash setup.sh lush for the Lush V1 demo.
 Check the silent 320 × 568, 20 fps greeting and its first, middle and last frames.
 For future scenes use layered foliage, grounded 3D acting, smooth camera
 tracking and clear spacing. Keep transcript-only subtitles in the lower
@@ -53,7 +66,7 @@ Run locally using public demo assets only. Keep all scripts, voice-overs,
 timings and outputs private in work/. Never publish, push, use paid tools
 or send material to a gateway or GitHub Actions.
 Read barangay/src/plan.py. Use the local bridge with style classic_3d.
-If the environment needs setup, run bash setup.sh once for dependencies.
+If the environment needs setup, run bash setup.sh barangay once for dependencies.
 Copy barangay/bridge.json into a fresh folder under work/. Set the copy's
 top-level "style" to "classic_3d" and leave its public shots unchanged.
 Run .venv/bin/python barangay/build.py --plan PATH_TO_COPY from the repo
@@ -80,7 +93,7 @@ Run locally using public demo assets only. Keep all scripts, voice-overs,
 timings and outputs private in work/. Never publish, push, use paid tools
 or send material to a gateway or GitHub Actions.
 Read barangay/src/plan.py. Use the local bridge with style sunlight_25d.
-If the environment needs setup, run bash setup.sh once for dependencies.
+If the environment needs setup, run bash setup.sh barangay once for dependencies.
 Copy barangay/bridge.json into a fresh folder under work/. Set the copy's
 top-level "style" to "sunlight_25d" and leave its public shots unchanged.
 Run .venv/bin/python barangay/build.py --plan PATH_TO_COPY from the repo
@@ -158,16 +171,17 @@ explain what is missing and give the local command. Never claim an untested resu
 
 </details>
 
-## Start here • Lush V1
+## Start here • Original 3D
 
 Clone this repository on its default branch and run `bash setup.sh`.
-Expect a silent 3-second 320 × 568, 20 fps greeting in work/lush-*/demo.mp4.
-[Copy the AI setup prompt and read the production guide](lush/README.md).
+Expect a silent 6-second 320 × 568, 20 fps garden walk in `work/original-3d-*/preview.mp4`.
+[Copy the AI setup prompt and read the production guide](original-3d/README.md).
 Keep scripts, timing, audio and videos local under work/. Never send private work to Actions or the gateway.
 
 | Local preset | Run from the repository root |
 | --- | --- |
-| Lush V1 • default | `bash setup.sh` or `bash setup.sh lush` |
+| Original 3D • default | `bash setup.sh` |
+| Lush V1 | `bash setup.sh lush` |
 | San Isidro baseline | `bash setup.sh barangay` |
 | Enhanced opening | `bash setup.sh enhanced` |
 | Cinematic minute | `bash setup.sh cinematic` |
@@ -175,12 +189,12 @@ Keep scripts, timing, audio and videos local under work/. Never send private wor
 | Sunlight ice demo | `bash setup.sh ice` |
 
 The separate [bridge](GATEWAY.md) retains sunlight_25d and classic_3d for public plans.
-Lush is local. The following public workflows are optional alternatives.
+Original 3D and Lush are local. The following public workflows are optional alternatives.
 
 **[Render the cinematic minute](https://github.com/rodnie-x/kuya-rod-setup/actions/workflows/cinematic.yml)** · Choose Run workflow on main. Download Kuya-Rod-Cinematic-60s within one day. Public demo only. For a private local render use `bash setup.sh cinematic`. The 1080 × 1920 preview uses 3,600 frames at 60 fps with camera speed ramps, directional motion blur, Filipino captions and local sound effects. The camera changes are isolated from the six-second presets.
 
 
-**[Try vertical 4K at 60, 90 or 120 fps](https://github.com/rodnie-x/kuya-rod-setup/actions/workflows/4k60.yml)** · Run workflow on main, select the frame rate, leave ticket blank, then download the matching artifact from Artifacts within one day. Public sample only. For a private local test run `bash setup.sh 4k120`, `bash setup.sh 4k90` or `bash setup.sh 4k60`. Six seconds, vertical 2160 × 3840, H.264 and AAC. 60 fps is the default smooth mode. It keeps 360 native frames and adds subtle directional motion blur with protected captions and logo. It cannot reproduce the temporal detail of true 120 fps. 90 fps is native. The 120 fps option renders at 60 fps, then uses bidirectional optical flow for 720 output frames. Captions and the KR logo are masked. Fast cuts and the last frame may be held. Check the tree impact for motion artifacts. The 720p default is unchanged. The 4K file is larger and some phones may struggle with playback.
+**[Try vertical 4K at 60, 90 or 120 fps](https://github.com/rodnie-x/kuya-rod-setup/actions/workflows/4k60.yml)** · Run workflow on main, select the frame rate, leave ticket blank, then download the matching artifact from Artifacts within one day. Public sample only. For a private local test run `bash setup.sh 4k120`, `bash setup.sh 4k90` or `bash setup.sh 4k60`. Six seconds, vertical 2160 × 3840, H.264 and AAC. 60 fps is the default smooth mode. It keeps 360 native frames and adds subtle directional motion blur with protected captions and logo. It cannot reproduce the temporal detail of true 120 fps. 90 fps is native. The 120 fps option renders at 60 fps, then uses bidirectional optical flow for 720 output frames. Captions and the KR logo are masked. Fast cuts and the last frame may be held. Check the tree impact for motion artifacts. This workflow is separate from the Original 3D default. The 4K file is larger and some phones may struggle with playback.
 
 
 ## Enhanced opening
@@ -222,7 +236,7 @@ Free chat capabilities vary. A model without terminal access, Mesa, network acce
 [Claude Desktop gateway and script prompts](GATEWAY.md) · Use only public material on GitHub Actions.
 
 
-### Original 320 × 568 workflow
+### Legacy San Isidro 320 × 568 workflow
 
 [Open the preview workflow](https://github.com/rodnie-x/kuya-rod-setup/actions/workflows/preview.yml).
 With write access choose **Run workflow**, keep **main**, then confirm.

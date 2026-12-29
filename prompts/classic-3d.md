@@ -12,7 +12,7 @@ Run locally using public demo assets only. Keep all scripts, voice-overs,
 timings and outputs private in work/. Never publish, push, use paid tools
 or send material to a gateway or GitHub Actions.
 Read barangay/src/plan.py. Use the local bridge with style classic_3d.
-If the environment needs setup, run bash setup.sh once for dependencies.
+If the environment needs setup, run bash setup.sh barangay once for dependencies.
 Copy barangay/bridge.json into a fresh folder under work/. Set the copy's
 top-level "style" to "classic_3d" and leave its public shots unchanged.
 Run .venv/bin/python barangay/build.py --plan PATH_TO_COPY from the repo

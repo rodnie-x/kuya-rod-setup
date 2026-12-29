@@ -5,7 +5,7 @@ For story requests, follow [the writing guide](SCRIPTWRITING.md) first. Check th
 For new animation, follow [the scene scale guide](SCALE.md) and use [shared dimensions in metres](scale.json). Run `node scale-check.js` to check the reference values. Verify actual character and prop sizes, floor contact and camera framing separately. Preserve existing designs and published episodes.
 
 
-Default to Lush V1 for new episodes and local previews. Read lush/README.md and run bash setup.sh. Keep all private material local under work/.
+Use [Original 3D](original-3d/README.md) for new characters and local previews. Run `bash setup.sh`. Preserve the approved portraits, hands, coat and corrected poses. Use Camera B and the walking planner. Legacy demos are explicit only. Keep all private material local under work/.
 For Claude follow CLAUDE.md. Never request a ZIP or source re-upload. The commands below are for local rendering.
 Read README.md. Use anonymous access. Keep generated files under work/.
 For the explicit enhanced six-second opening run bash setup.sh enhanced. Read SETUP-PROMPT.md.
@@ -14,7 +14,7 @@ For the legacy opening run bash setup.sh barangay. This six-second
 sample has procedural effects and original demo captions. For the separate
 silent ice demo run bash setup.sh ice. Reuse .venv/bin/python afterward.
 Never request credentials or fetch recordings. No paid services or publication.
-Keep the textured 2.5D cast, original hands, grounded shadows, tracking
+For legacy demos keep the textured 2.5D cast, original hands, grounded shadows, tracking
 camera, single-line captions and KR mark. Verify the MP4 before reporting
 success. Show it privately and wait for feedback.
 

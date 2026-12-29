@@ -10,7 +10,7 @@ Clone https://github.com/rodnie-x/kuya-rod-setup.git on main. Read lush/README.m
 ## Run locally
 
 Use the standard Linux dependencies in README.md. On a clean clone run
-`bash setup.sh` to provision the environment and render Lush V1.
+`bash setup.sh lush` to provision the environment and render Lush V1.
 Reuse an existing compatible .venv when available. For subsequent renders run `bash lush/run.sh`.
 The last path is a silent three-second 320 × 568, 20 fps greeting.
 Inspect 000.png, 030.png and 059.png beside it. The script patches a fresh

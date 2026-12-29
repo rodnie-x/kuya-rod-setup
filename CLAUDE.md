@@ -3,7 +3,7 @@ For story requests, follow [the writing guide](SCRIPTWRITING.md) first. Check th
 
 For new animation, follow [the scene scale guide](SCALE.md) and use [shared dimensions in metres](scale.json). Run `node scale-check.js` to check the reference values. Verify actual character and prop sizes, floor contact and camera framing separately. Preserve existing designs and published episodes.
 
-Use [Lush V1](lush/README.md) by default for new episodes and local previews.
+Use [Original 3D](original-3d/README.md) for new characters and local previews. Run `bash setup.sh`. Preserve the approved portraits, hands, coat and corrected poses. Use Camera B and the walking planner. Legacy demos are explicit only.
 Read AGENTS.md and README.md. Run `bash setup.sh` locally. If execution is
 unavailable, explain the limitation and provide the local command.
 Keep private scripts, recordings, timings and outputs under work/.
